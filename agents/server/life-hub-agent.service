@@ -1,0 +1,20 @@
+[Unit]
+Description=Life Hub agent: measures the server and turns the computer on
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=life-hub-agent
+SupplementaryGroups=docker
+EnvironmentFile=/etc/life-hub/agent.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/life-hub/agent/life_hub_agent.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
