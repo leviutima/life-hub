@@ -1,0 +1,7 @@
+android
+ios
+dist
+.expo
+expo-env.d.ts
+package-lock.json
+AGENTS.md
