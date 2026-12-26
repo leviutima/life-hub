@@ -1,0 +1,55 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PowerAction {
+  WAKE
+  SHUTDOWN
+  RESTART
+}
+
+enum PowerCommandStatus {
+  PENDING
+  DELIVERED
+  DONE
+  FAILED
+  CANCELED
+}
+
+model PowerCommand {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  action      PowerAction
+  status      PowerCommandStatus @default(PENDING)
+  requestedBy String             @map("requested_by")
+  requestedAt DateTime           @map("requested_at") @db.Timestamptz
+  expiresAt   DateTime           @map("expires_at") @db.Timestamptz
+  deliveredAt DateTime?          @map("delivered_at") @db.Timestamptz
+  finishedAt  DateTime?          @map("finished_at") @db.Timestamptz
+
+  @@index([requestedAt])
+  @@map("power_commands")
+}
+
+model ComputerPresence {
+  id         Int      @id @default(1)
+  name       String
+  lastSeenAt DateTime @map("last_seen_at") @db.Timestamptz
+  bootedAt   DateTime @map("booted_at") @db.Timestamptz
+
+  @@map("computer_presence")
+}
+
+model ServerMeasurement {
+  minute     DateTime @id @db.Timestamptz
+  measuredAt DateTime @map("measured_at") @db.Timestamptz
+  data       Json
+
+  @@map("server_measurements")
+}
