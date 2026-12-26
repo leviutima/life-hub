@@ -35,6 +35,7 @@ export function ServerPage() {
   const measurement = data?.measurement;
   return (
     <Screen
+      back
       title="Servidor"
       subtitle={measurement?.hostname}
       loading={!data && !error}
