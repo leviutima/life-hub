@@ -1,0 +1,10 @@
+[Unit]
+Description=Install the Life Hub version published from main
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=levi-utima
+ExecStart=/opt/life-hub/auto-deploy.sh
+TimeoutStartSec=15min
