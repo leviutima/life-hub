@@ -72,6 +72,88 @@ export function AccountIcon(props: IconProps) {
   );
 }
 
+export function TodayIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Circle cx={8} cy={8} r={2.75} />
+      <Path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" />
+    </Icon>
+  );
+}
+
+export function TasksIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Rect x={2} y={2} width={12} height={12} rx={2} />
+      <Path d="M5.25 8.25l2 2 3.75-4.25" />
+    </Icon>
+  );
+}
+
+export function GoalIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M3.5 14.25V2.25M3.5 2.75h8.75l-2 3 2 3H3.5" />
+    </Icon>
+  );
+}
+
+export function HabitIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M13.5 6.5A5.75 5.75 0 0 0 3.25 4.75M2.5 9.5a5.75 5.75 0 0 0 10.25 1.75M3 2v3h3M13 14v-3h-3" />
+    </Icon>
+  );
+}
+
+export function MoreIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M2.25 4.25h11.5M2.25 8h11.5M2.25 11.75h11.5" />
+    </Icon>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M8 2.75v10.5M2.75 8h10.5" />
+    </Icon>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M3.5 8.5l3 3 6-7" />
+    </Icon>
+  );
+}
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M4 4l8 8M12 4l-8 8" />
+    </Icon>
+  );
+}
+
+export function BackIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M9.75 3.25L5 8l4.75 4.75" />
+    </Icon>
+  );
+}
+
+export function ForwardIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M6.25 3.25L11 8l-4.75 4.75" />
+    </Icon>
+  );
+}
+
 export function EyeIcon({ off, ...props }: IconProps & { off?: boolean }) {
   return (
     <Icon {...props}>

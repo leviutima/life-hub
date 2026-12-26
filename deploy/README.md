@@ -16,6 +16,17 @@ If the new copy does not become healthy, the old one keeps serving and the phone
 2. Copy `alerts.env` from `/opt/gatehouse` to receive the alerts.
 3. The containers read the signing keys from Gatehouse through the host. Let their network reach it: `ufw allow from 172.30.91.0/24 to any port 443 proto tcp`.
 4. Add the site from `Caddyfile.example` to the Caddyfile and reload Caddy.
-5. Copy `systemd/` to `/etc/systemd/system` and enable `life-hub-deploy.timer` and `life-hub-watch.timer`.
+5. Copy `systemd/` to `/etc/systemd/system` and enable `life-hub-deploy.timer`, `life-hub-watch.timer` and `life-hub-backup.timer`.
 
-The database only holds the last requests and 24 hours of measurements, so the copies made before each deploy are its only backup.
+## Backup
+
+`backup.sh` runs as root every hour and keeps one encrypted copy per day in `/var/backups/life-hub`, the last 30. When `LIFEHUB_BACKUP_TO` is set it also sends each copy to that computer through Taildrop, waiting for it to be on. The phone gets one alert a day while a copy fails or stays unsent for more than 3 days.
+
+Only who holds the private key can open a copy:
+
+```sh
+age -d -i private-key.txt life-hub-2026-12-27.dump.age > life-hub.dump
+docker compose exec -T postgres pg_restore -U lifehub -d lifehub --clean --if-exists < life-hub.dump
+```
+
+After a restore the phone notices that the server went back in time and sends everything again.

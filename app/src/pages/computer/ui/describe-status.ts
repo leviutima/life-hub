@@ -22,12 +22,16 @@ export function describeStatus(
           : 'Respondendo agora',
       };
     case 'off':
-      return {
-        title: 'Desligado',
-        detail: lastSeenAt
-          ? `Último sinal ${formatAgo(lastSeenAt, now)}`
-          : 'Este computador ainda não deu nenhum sinal',
-      };
+      return lastSeenAt
+        ? {
+            title: 'Desligado',
+            detail: `Último sinal ${formatAgo(lastSeenAt, now)}`,
+          }
+        : {
+            title: 'Sem sinal',
+            detail:
+              'O programa do computador ainda não foi instalado, então não sei se ele está ligado',
+          };
     case 'sending':
       return { title: 'Enviando pedido', detail: requests[status.action] };
     case 'counting':
