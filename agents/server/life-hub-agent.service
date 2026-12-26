@@ -8,7 +8,7 @@ User=life-hub-agent
 SupplementaryGroups=docker
 EnvironmentFile=/etc/life-hub/agent.env
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/usr/bin/python3 /opt/life-hub/agent/life_hub_agent.py
+ExecStart=/usr/bin/python3 /opt/life-hub-agent/life_hub_agent.py
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
