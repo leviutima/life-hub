@@ -3,31 +3,52 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { useReminders } from '@/features/reminders';
 import { queryClient } from '@/shared/api';
+import { records, useRecordsOf, useRecordsState } from '@/shared/records';
 import { session, useSession } from '@/shared/session';
-import { useTheme } from '@/shared/ui';
+import { Alert, Button, Screen, useTheme } from '@/shared/ui';
 
 void SplashScreen.preventAutoHideAsync();
 void session.restore();
 
 export default function RootLayout() {
-  const { status } = useSession();
+  const { status, subject } = useSession();
+  const { owner, storageFailed } = useRecordsState();
   const { background } = useTheme();
+  useRecordsOf(subject);
+  useReminders();
+
+  const broken = subject !== null && owner === null && storageFailed;
+  const ready =
+    status === 'signed-out' || (subject !== null && owner === subject);
 
   useEffect(() => {
-    if (status !== 'loading') {
+    if (ready || broken) {
       SplashScreen.hide();
     }
     if (status === 'signed-out') {
       queryClient.clear();
     }
-  }, [status]);
+  }, [ready, broken, status]);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(background);
   }, [background]);
 
-  if (status === 'loading') {
+  if (broken) {
+    return (
+      <Screen title="Life Hub">
+        <Alert tone="error" title="Não consegui abrir os seus dados">
+          Eles continuam no celular. Veja se há espaço livre e tente de novo.
+        </Alert>
+        <Button onPress={() => void records.open(subject)}>
+          Tentar de novo
+        </Button>
+      </Screen>
+    );
+  }
+  if (!ready) {
     return null;
   }
   return (
@@ -41,7 +62,14 @@ export default function RootLayout() {
         }}
       >
         <Stack.Protected guard={status === 'signed-in'}>
-          <Stack.Screen name="(home)" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="task/[id]" />
+          <Stack.Screen name="goal/[id]" />
+          <Stack.Screen name="habit/[id]" />
+          <Stack.Screen name="habits" />
+          <Stack.Screen name="computer" />
+          <Stack.Screen name="server" />
+          <Stack.Screen name="account" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signed-out'}>
           <Stack.Screen name="sign-in" />

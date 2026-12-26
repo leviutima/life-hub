@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SessionEndedError, type Tokens } from './gatehouse';
-import { rolesOf } from './roles';
+import { claimsOf } from './claims';
 
 export interface SessionStorage {
   load(): Promise<string | null>;
@@ -15,6 +15,7 @@ export interface SessionGatehouse {
 
 export interface SessionState {
   status: 'loading' | 'signed-out' | 'signed-in';
+  subject: string | null;
   username: string;
   canControlPower: boolean;
   ended: boolean;
@@ -22,6 +23,7 @@ export interface SessionState {
 
 const savedSchema = z.object({
   refreshToken: z.string(),
+  subject: z.string(),
   username: z.string(),
   canControlPower: z.boolean(),
 });
@@ -33,6 +35,7 @@ const EXPIRY_MARGIN_MS = 30_000;
 export class SessionStore {
   private state: SessionState = {
     status: 'loading',
+    subject: null,
     username: '',
     canControlPower: false,
     ended: false,
@@ -64,6 +67,7 @@ export class SessionStore {
     this.saved = saved;
     this.publish({
       status: saved ? 'signed-in' : 'signed-out',
+      subject: saved?.subject ?? null,
       username: saved?.username ?? '',
       canControlPower: saved?.canControlPower ?? false,
       ended: false,
@@ -127,11 +131,11 @@ export class SessionStore {
   }
 
   private async keep(username: string, tokens: Tokens): Promise<void> {
-    const canControlPower = rolesOf(tokens.accessToken).includes(
-      this.powerRole,
-    );
+    const { subject, roles } = claimsOf(tokens.accessToken);
+    const canControlPower = roles.includes(this.powerRole);
     this.saved = {
       refreshToken: tokens.refreshToken,
+      subject,
       username,
       canControlPower,
     };
@@ -143,6 +147,7 @@ export class SessionStore {
     if (this.saved?.refreshToken === tokens.refreshToken) {
       this.publish({
         status: 'signed-in',
+        subject,
         username,
         canControlPower,
         ended: false,
@@ -157,6 +162,7 @@ export class SessionStore {
     this.refreshing = null;
     this.publish({
       status: 'signed-out',
+      subject: null,
       username,
       canControlPower: false,
       ended,
@@ -178,6 +184,7 @@ export class SessionStore {
     const current = this.state;
     if (
       current.status === state.status &&
+      current.subject === state.subject &&
       current.username === state.username &&
       current.canControlPower === state.canControlPower &&
       current.ended === state.ended

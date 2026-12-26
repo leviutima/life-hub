@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
 import {
   formatAgo,
+  formatAmount,
   formatBytes,
   formatDuration,
   formatPercent,
+  parseAmount,
 } from './format';
 
 it.each([
@@ -30,4 +32,25 @@ it('writes how long ago, even with the phone clock behind', () => {
   expect(formatAgo(moment, Date.parse(moment) + 600_000)).toBe('há 10 min');
   expect(formatAgo(moment, Date.parse(moment) - 5_000)).toBe('agora há pouco');
   expect(formatPercent(11.06)).toBe('11%');
+});
+
+it.each([
+  [0, '0'],
+  [12.5, '12,5'],
+  [10_000, '10.000'],
+  [-1234567.891, '-1.234.567,89'],
+])('writes the amount %d as %s', (value, text) => {
+  expect(formatAmount(value)).toBe(text);
+});
+
+it.each([
+  ['10.000,50', 10_000.5],
+  ['1.234.567', 1_234_567],
+  ['12.5', 12.5],
+  ['12,', 12],
+  ['', null],
+  ['abc', null],
+  ['1,2,3', null],
+])('reads the amount %s', (text, value) => {
+  expect(parseAmount(text)).toBe(value);
 });

@@ -17,6 +17,7 @@ export function ComputerPage() {
   const { data, error } = useComputer(useIsFocused());
   return (
     <Screen
+      back
       title="Computador"
       subtitle={data?.name ?? undefined}
       loading={!data && !error}
