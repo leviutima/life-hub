@@ -1,0 +1,33 @@
+import { expect, it } from 'vitest';
+import {
+  formatAgo,
+  formatBytes,
+  formatDuration,
+  formatPercent,
+} from './format';
+
+it.each([
+  [0, '0 B'],
+  [120_033_280, '114 MB'],
+  [1_306_607_616, '1,2 GB'],
+  [237_028_814_848, '221 GB'],
+])('writes %i bytes as %s', (bytes, text) => {
+  expect(formatBytes(bytes)).toBe(text);
+});
+
+it.each([
+  [20, 'menos de 1 min'],
+  [300, '5 min'],
+  [7200, '2 h'],
+  [72_489, '20 h 8 min'],
+  [183_600, '2 d 3 h'],
+])('writes %i seconds as %s', (seconds, text) => {
+  expect(formatDuration(seconds)).toBe(text);
+});
+
+it('writes how long ago, even with the phone clock behind', () => {
+  const moment = '2026-01-01T12:00:00.000Z';
+  expect(formatAgo(moment, Date.parse(moment) + 600_000)).toBe('há 10 min');
+  expect(formatAgo(moment, Date.parse(moment) - 5_000)).toBe('agora há pouco');
+  expect(formatPercent(11.06)).toBe('11%');
+});
