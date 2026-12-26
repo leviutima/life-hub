@@ -8,3 +8,4 @@ export {
   type GoalProgress,
   type NumberMeasure,
 } from './model/goal';
+export { describeProgress, GoalCard } from './ui/GoalCard';
