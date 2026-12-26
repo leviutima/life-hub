@@ -17,3 +17,4 @@ export {
   type HabitCheck,
   type HabitDay,
 } from './model/habit';
+export { HabitRow } from './ui/HabitRow';
