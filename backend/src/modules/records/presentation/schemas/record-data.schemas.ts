@@ -1,0 +1,69 @@
+import { z } from 'zod';
+import { RecordKind } from '../../domain/entities/record.entity.js';
+
+const day = z.iso.date();
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const moment = z.iso.datetime();
+const title = z.string().trim().min(1).max(200);
+const notes = z.string().max(2000);
+const area = z.string().min(1).max(40).nullable();
+const reference = z.string().min(1).max(100);
+const weekdays = z.array(z.number().int().min(0).max(6)).max(7);
+
+const repeatSchema = z.object({
+  unit: z.enum(['day', 'week', 'month', 'year']),
+  interval: z.number().int().min(1).max(99),
+  weekdays,
+  monthDay: z.number().int().min(1).max(31).nullable(),
+});
+
+export const taskDataSchema = z.object({
+  title,
+  notes,
+  area,
+  day: day.nullable(),
+  time: time.nullable(),
+  reminder: z.number().int().min(0).max(43_200).nullable(),
+  repeat: repeatSchema.nullable(),
+  goalId: reference.nullable(),
+  seriesId: reference.nullable(),
+  doneAt: moment.nullable(),
+  createdAt: moment,
+});
+
+export const habitDataSchema = z.object({
+  title,
+  weekdays: weekdays.min(1),
+  time: time.nullable(),
+  archived: z.boolean(),
+  createdAt: moment,
+});
+
+export const habitCheckDataSchema = z.object({ habitId: reference, day });
+
+export const goalDataSchema = z.object({
+  title,
+  notes,
+  area,
+  deadline: day.nullable(),
+  measure: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('tasks') }),
+    z.object({
+      kind: z.literal('number'),
+      current: z.number().min(-1e12).max(1e12),
+      target: z.number().positive().max(1e12),
+      unit: z.string().max(40),
+      countTasks: z.boolean(),
+    }),
+  ]),
+  focusedAt: moment.nullable(),
+  doneAt: moment.nullable(),
+  createdAt: moment,
+});
+
+export const recordDataSchemas: Record<RecordKind, z.ZodType> = {
+  [RecordKind.TASK]: taskDataSchema,
+  [RecordKind.HABIT]: habitDataSchema,
+  [RecordKind.HABIT_CHECK]: habitCheckDataSchema,
+  [RecordKind.GOAL]: goalDataSchema,
+};

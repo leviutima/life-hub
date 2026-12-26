@@ -53,3 +53,16 @@ model ServerMeasurement {
 
   @@map("server_measurements")
 }
+
+model Record {
+  owner    String
+  kind     String
+  id       String
+  data     Json?
+  editedAt DateTime @map("edited_at") @db.Timestamptz(3)
+  version  Int
+
+  @@id([owner, kind, id])
+  @@unique([owner, version])
+  @@map("records")
+}
