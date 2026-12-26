@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Life Hub, trying every hour, once a day
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=180
+Persistent=true
+
+[Install]
+WantedBy=timers.target
