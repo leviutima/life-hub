@@ -4,7 +4,7 @@ import { SessionEndedError, type Tokens } from './gatehouse';
 import { SessionStore } from './session-store';
 
 const accessToken = (name: string, ...roles: string[]) =>
-  `h.${btoa(JSON.stringify({ name, realm_access: { roles } }))}.s`;
+  `h.${btoa(JSON.stringify({ sub: 'id-of-ana', name, realm_access: { roles } }))}.s`;
 
 const tokens = (name: string, ...roles: string[]): Tokens => ({
   accessToken: accessToken(name, ...roles),
@@ -60,6 +60,7 @@ describe('SessionStore', () => {
     await store.restore();
     expect(store.snapshot()).toEqual({
       status: 'signed-in',
+      subject: 'id-of-ana',
       username: 'ana',
       canControlPower: true,
       ended: false,
@@ -107,6 +108,7 @@ describe('SessionStore', () => {
     await expect(store.accessToken()).rejects.toBeInstanceOf(SessionEndedError);
     expect(store.snapshot()).toMatchObject({
       status: 'signed-out',
+      subject: null,
       username: 'ana',
       ended: true,
     });
