@@ -1,0 +1,6 @@
+# Add to the Caddyfile that already serves Gatehouse: it has the two snippets used here.
+
+https://MACHINE.TAILNET.ts.net:8444 {
+	import access_log
+	import two_slots 127.0.0.1:9101 127.0.0.1:9102 /health/ready
+}

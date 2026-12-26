@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ComputerModule } from './modules/computer/computer.module.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { ServerModule } from './modules/server/server.module.js';
+import { AuthModule } from './shared/infrastructure/auth/auth.module.js';
+import { validateEnv } from './shared/infrastructure/config/env.schema.js';
+import { PrismaModule } from './shared/infrastructure/prisma/prisma.module.js';
+import { TimeModule } from './shared/infrastructure/time/time.module.js';
+import { DomainErrorFilter } from './shared/presentation/filters/domain-error.filter.js';
+import { AccessGuard } from './shared/presentation/guards/access.guard.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validate: validateEnv,
+    }),
+    PrismaModule,
+    TimeModule,
+    AuthModule,
+    HealthModule,
+    ComputerModule,
+    ServerModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: AccessGuard },
+    { provide: APP_FILTER, useClass: DomainErrorFilter },
+  ],
+})
+export class AppModule {}
