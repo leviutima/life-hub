@@ -69,6 +69,10 @@
       "expo-sqlite",
       "@react-native-community/datetimepicker",
       [
+        "./plugins/with-accent-color",
+        { "light": "#37352f", "dark": "#d4d4d4" }
+      ],
+      [
         "expo-notifications",
         { "icon": "./assets/notification-icon.png", "color": "#37352f" }
       ]
