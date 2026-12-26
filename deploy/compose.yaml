@@ -1,0 +1,64 @@
+name: life-hub-production
+
+x-backend: &backend
+  image: ${LIFEHUB_IMAGES:-ghcr.io/leviutima}/life-hub-backend:${TAG:?set TAG}
+  environment:
+    NODE_ENV: production
+    PORT: 9100
+    DATABASE_URL: &database postgresql://lifehub:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/lifehub?schema=public
+    LIFEHUB_ISSUER: https://${GATEHOUSE_HOST:?set GATEHOUSE_HOST in .env}/realms/life-hub
+    LIFEHUB_APP_CLIENT_ID: life-hub-app
+    LIFEHUB_PC_CLIENT_ID: life-hub-pc
+    LIFEHUB_SERVER_CLIENT_ID: life-hub-server
+    LIFEHUB_POWER_ROLE: admin-hub
+    LIFEHUB_SHUTDOWN_DRAIN_SECONDS: 5
+  extra_hosts:
+    - "${GATEHOUSE_HOST}:host-gateway"
+  depends_on:
+    postgres:
+      condition: service_healthy
+  mem_limit: 384m
+  stop_grace_period: 30s
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: lifehub
+      POSTGRES_USER: lifehub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lifehub -d lifehub"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  migrate:
+    image: ${LIFEHUB_IMAGES:-ghcr.io/leviutima}/life-hub-migrate:${TAG:?set TAG}
+    profiles: [migrate]
+    environment:
+      DATABASE_URL: *database
+    mem_limit: 512m
+
+  backend-blue:
+    <<: *backend
+    ports: ["127.0.0.1:9101:9100"]
+
+  backend-green:
+    <<: *backend
+    ports: ["127.0.0.1:9102:9100"]
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${LIFEHUB_SUBNET:-172.30.91.0/24}
+
+volumes:
+  pgdata:
