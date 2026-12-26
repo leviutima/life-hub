@@ -75,3 +75,33 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
+
+  server-agent:
+    name: Server agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Unit tests
+        working-directory: agents/server
+        run: python3 -m unittest -v
+
+  pc-agent:
+    name: PC agent
+    runs-on: windows-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Tests in dry run
+        run: node --test agents/pc/agent.test.mjs
