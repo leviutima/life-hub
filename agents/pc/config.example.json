@@ -1,0 +1,7 @@
+{
+  "url": "https://server.example.ts.net:8444",
+  "issuer": "https://server.example.ts.net/realms/life-hub",
+  "clientId": "life-hub-pc",
+  "clientSecret": "",
+  "dryRun": true
+}
