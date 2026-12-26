@@ -12,6 +12,7 @@ export type EntryKind = 'task' | 'habit' | 'goal';
 export interface EntryNote {
   part: EntryPart;
   text: string;
+  removable: boolean;
 }
 
 const CLOCK_MS = 30_000;
@@ -91,6 +92,7 @@ function notesOf(kind: EntryKind, entry: Entry, today: string): EntryNote[] {
       ]
         .filter(Boolean)
         .join(', '),
+      removable: repeat !== null || time !== null || day !== null,
     });
     return notes;
   }
@@ -102,11 +104,15 @@ function notesOf(kind: EntryKind, entry: Entry, today: string): EntryNote[] {
     ]
       .filter(Boolean)
       .join(', ');
-    notes.push({ part: 'when', text: kind === 'goal' ? `Até ${when}` : when });
+    notes.push({
+      part: 'when',
+      text: kind === 'goal' ? `Até ${when.toLowerCase()}` : when,
+      removable: true,
+    });
   }
   const name = areaName(area);
   if (name) {
-    notes.push({ part: 'area', text: name });
+    notes.push({ part: 'area', text: name, removable: true });
   }
   return notes;
 }

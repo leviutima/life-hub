@@ -101,8 +101,11 @@ function QuickAddForm({
             Escreva o dia e a hora na frase, se quiser.
           </Text>
         ) : (
-          entry.notes.map(({ part, text }) => (
-            <Chip key={part} onRemove={() => entry.ignore(part)}>
+          entry.notes.map(({ part, text, removable }) => (
+            <Chip
+              key={part}
+              onRemove={removable ? () => entry.ignore(part) : undefined}
+            >
               {text}
             </Chip>
           ))
