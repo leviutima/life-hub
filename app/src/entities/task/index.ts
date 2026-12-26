@@ -12,3 +12,5 @@ export {
   type RepeatUnit,
 } from './model/repeat';
 export type { Task, TaskData } from './model/task';
+export { withDay, withRepeat, withTime } from './model/schedule';
+export { TaskRow } from './ui/TaskRow';
