@@ -50,3 +50,17 @@ export function formatAgo(moment: string, now: number): string {
   const seconds = Math.max(0, (now - Date.parse(moment)) / 1000);
   return seconds < MINUTE ? 'agora há pouco' : `há ${formatDuration(seconds)}`;
 }
+
+export function formatAmount(value: number): string {
+  const [whole, decimals] = String(Math.round(value * 100) / 100).split('.');
+  const grouped = whole!.replace(/\B(?=(\d{3})+$)/g, '.');
+  return decimals ? `${grouped},${decimals}` : grouped;
+}
+
+export function parseAmount(text: string): number | null {
+  const plain = text
+    .trim()
+    .replace(/\.(?=\d{3}(?:\D|$))/g, '')
+    .replace(',', '.');
+  return /^-?\d+(?:\.\d*)?$/.test(plain) ? Number(plain) : null;
+}

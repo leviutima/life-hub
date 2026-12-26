@@ -1,6 +1,15 @@
+import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackIcon } from './icons';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
@@ -8,25 +17,36 @@ interface Props {
   title: string;
   subtitle?: string;
   loading?: boolean;
+  back?: boolean;
   children: ReactNode;
 }
 
-export function Screen({ title, subtitle, loading, children }: Props) {
+export function Screen({ title, subtitle, loading, back, children }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View
+    <KeyboardAvoidingView
+      behavior="padding"
       style={[
         styles.screen,
         { backgroundColor: theme.background, paddingTop: insets.top },
       ]}
     >
-      <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle && <Text tone="mutedForeground">{subtitle}</Text>}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: back ? insets.bottom + 24 : FLOATING_BUTTON_SPACE },
+        ]}
+      >
+        <View style={styles.header}>
+          {back && <BackButton />}
+          <View style={styles.title}>
+            <Text variant="title" accessibilityRole="header">
+              {title}
+            </Text>
+            {subtitle && <Text tone="mutedForeground">{subtitle}</Text>}
+          </View>
         </View>
         {loading ? (
           <ActivityIndicator
@@ -38,12 +58,39 @@ export function Screen({ title, subtitle, loading, children }: Props) {
           children
         )}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
+function BackButton() {
+  const theme = useTheme();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Voltar"
+      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      style={styles.back}
+    >
+      <BackIcon color={theme.foreground} size={24} />
+    </Pressable>
+  );
+}
+
+const FLOATING_BUTTON_SPACE = 104;
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: 20, paddingVertical: 16, gap: 16 },
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, gap: 20 },
+  header: { flexDirection: 'row', alignItems: 'flex-start' },
+  title: { flex: 1 },
+  back: {
+    width: 48,
+    height: 48,
+    marginLeft: -14,
+    marginTop: -8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   loading: { marginTop: 48 },
 });
