@@ -105,3 +105,48 @@ jobs:
 
       - name: Tests in dry run
         run: node --test agents/pc/agent.test.mjs
+
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: app
+
+    env:
+      EXPO_PUBLIC_LIFEHUB_URL: https://life-hub.example
+      EXPO_PUBLIC_GATEHOUSE_ISSUER: https://gatehouse.example/realms/life-hub
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Check library versions
+        run: npx expo install --check
+
+      - name: Bundle for Android
+        run: npx expo export --platform android
