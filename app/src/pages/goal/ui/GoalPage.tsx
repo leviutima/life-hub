@@ -79,6 +79,7 @@ function GoalForm({ goal }: { goal: Goal }) {
         </Button>
       </Card>
       <MeasureFields
+        title={goal.title}
         measure={goal.measure}
         onChange={(measure) => update({ measure })}
       />

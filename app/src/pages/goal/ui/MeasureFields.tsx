@@ -1,5 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import type { GoalData, NumberMeasure } from '@/entities/goal';
+import {
+  suggestMeasure,
+  type GoalData,
+  type NumberMeasure,
+} from '@/entities/goal';
 import {
   Button,
   Choice,
@@ -11,25 +15,18 @@ import {
 
 type Measure = GoalData['measure'];
 
-const STARTING: NumberMeasure = {
-  kind: 'number',
-  current: 0,
-  target: 10,
-  unit: '',
-  countTasks: false,
-};
-
 const kinds: { value: Measure['kind']; label: string }[] = [
   { value: 'tasks', label: 'Pelas tarefas' },
   { value: 'number', label: 'Por um número' },
 ];
 
 interface Props {
+  title: string;
   measure: Measure;
   onChange: (measure: Measure) => void;
 }
 
-export function MeasureFields({ measure, onChange }: Props) {
+export function MeasureFields({ title, measure, onChange }: Props) {
   return (
     <>
       <Choice
@@ -38,7 +35,7 @@ export function MeasureFields({ measure, onChange }: Props) {
         isSelected={(value) => value === measure.kind}
         onSelect={(kind) => {
           if (kind !== measure.kind) {
-            onChange(kind === 'tasks' ? { kind } : STARTING);
+            onChange(kind === 'tasks' ? { kind } : suggestMeasure(title));
           }
         }}
       />
