@@ -7,7 +7,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SignInForm } from '@/features/sign-in';
 import { useSession } from '@/shared/session';
-import { Alert, Text, useTheme } from '@/shared/ui';
+import { Alert, Card, Text, useTheme } from '@/shared/ui';
 
 export function SignInPage() {
   const theme = useTheme();
@@ -36,7 +36,9 @@ export function SignInPage() {
             Entre de novo para continuar.
           </Alert>
         )}
-        <SignInForm initialUsername={username} />
+        <Card>
+          <SignInForm initialUsername={username} />
+        </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -47,8 +49,8 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    gap: 24,
+    paddingHorizontal: 16,
+    gap: 20,
     width: '100%',
     maxWidth: 440,
     alignSelf: 'center',

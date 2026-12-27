@@ -40,10 +40,10 @@ export function Button({
       return theme.foreground;
     }
     return pressed
-      ? theme.subtleHover
+      ? theme.border
       : variant === 'ghost'
         ? 'transparent'
-        : theme.background;
+        : theme.subtleHover;
   };
   return (
     <Pressable
@@ -86,6 +86,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
   },
 });

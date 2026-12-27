@@ -20,7 +20,7 @@ export function Alert({ title, children, tone = 'info' }: Props) {
         styles.alert,
         {
           backgroundColor: theme.subtle,
-          borderColor: error ? theme.mutedForeground : 'transparent',
+          borderColor: error ? theme.mutedForeground : theme.border,
         },
       ]}
     >

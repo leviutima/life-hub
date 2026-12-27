@@ -5,6 +5,7 @@ import { tasks, toggleTask, useTask, type Task } from '@/entities/task';
 import { useToday } from '@/shared/lib';
 import {
   Button,
+  Card,
   Choice,
   DraftInput,
   Field,
@@ -37,50 +38,63 @@ function TaskForm({ task }: { task: Task }) {
   const update = (changes: Partial<Task>) => tasks.update(task.id, changes);
   return (
     <>
-      <Field label="O que fazer">
-        <DraftInput
-          required
-          multiline
-          submitBehavior="blurAndSubmit"
-          maxLength={200}
-          value={task.title}
-          onSave={(title) => update({ title })}
-        />
-      </Field>
-      <Button
-        variant={task.doneAt ? 'secondary' : 'primary'}
-        onPress={() => {
-          router.back();
-          toggleTask(task);
-        }}
-      >
-        {task.doneAt ? 'Reabrir' : 'Concluir'}
-      </Button>
-      <ScheduleFields task={task} today={today} onChange={update} />
-      <Choice
-        label="Área"
-        options={AREAS.map(({ id, name }) => ({ value: id, label: name }))}
-        isSelected={(value) => value === task.area}
-        onSelect={(area) => update({ area: area === task.area ? null : area })}
-      />
-      {goals.length > 0 && (
+      <Card>
+        <Field label="O que fazer">
+          <DraftInput
+            required
+            multiline
+            submitBehavior="blurAndSubmit"
+            maxLength={200}
+            value={task.title}
+            onSave={(title) => update({ title })}
+          />
+        </Field>
+        <Button
+          variant={task.doneAt ? 'secondary' : 'primary'}
+          onPress={() => {
+            router.back();
+            toggleTask(task);
+          }}
+        >
+          {task.doneAt ? 'Reabrir' : 'Concluir'}
+        </Button>
+      </Card>
+      <Card content="fields">
+        <ScheduleFields task={task} today={today} onChange={update} />
+      </Card>
+      <Card content="fields">
         <Choice
-          label="Meta"
-          options={goals.map(({ id, title }) => ({ value: id, label: title }))}
-          isSelected={(value) => value === task.goalId}
-          onSelect={(goalId) =>
-            update({ goalId: goalId === task.goalId ? null : goalId })
+          label="Área"
+          options={AREAS.map(({ id, name }) => ({ value: id, label: name }))}
+          isSelected={(value) => value === task.area}
+          onSelect={(area) =>
+            update({ area: area === task.area ? null : area })
           }
         />
-      )}
-      <Field label="Anotações">
-        <DraftInput
-          multiline
-          maxLength={2000}
-          value={task.notes}
-          onSave={(notes) => update({ notes })}
-        />
-      </Field>
+        {goals.length > 0 && (
+          <Choice
+            label="Meta"
+            options={goals.map(({ id, title }) => ({
+              value: id,
+              label: title,
+            }))}
+            isSelected={(value) => value === task.goalId}
+            onSelect={(goalId) =>
+              update({ goalId: goalId === task.goalId ? null : goalId })
+            }
+          />
+        )}
+      </Card>
+      <Card>
+        <Field label="Anotações">
+          <DraftInput
+            multiline
+            maxLength={2000}
+            value={task.notes}
+            onSave={(notes) => update({ notes })}
+          />
+        </Field>
+      </Card>
       <RemoveButton
         title="Apagar esta tarefa?"
         description={

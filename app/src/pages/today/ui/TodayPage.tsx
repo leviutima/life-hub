@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import { focusedGoal, GoalCard, useGoals } from '@/entities/goal';
 import {
   checkedDays,
@@ -12,12 +13,17 @@ import { agendaOf, doneOn, TaskRow, useTasks } from '@/entities/task';
 import { UpdateNotice } from '@/features/app-update';
 import { RemindersNotice } from '@/features/reminders';
 import { SyncNotice } from '@/features/sync-status';
-import { formatLongDay, useToday } from '@/shared/lib';
+import { formatLongDay, timeOf, useNow, useToday } from '@/shared/lib';
 import { Card, Screen, Section, Text } from '@/shared/ui';
+import { summarizeDay } from '../model/summarize-day';
+import { DaySummaryCard } from './DaySummaryCard';
+
+const CLOCK_MS = 30_000;
 
 export function TodayPage() {
   const router = useRouter();
   const today = useToday();
+  const now = useNow(CLOCK_MS);
   const tasks = useTasks();
   const habits = useHabits();
   const checks = useHabitChecks();
@@ -27,9 +33,21 @@ export function TodayPage() {
   const agenda = agendaOf(tasks, today);
   const done = doneOn(tasks, today);
   const dueHabits = habits.filter((habit) => isDue(habit, today));
-  const checkedToday = dueHabits.filter((habit) =>
-    checkedDays(checks, habit.id).has(today),
-  ).length;
+  const openHabits = dueHabits.filter(
+    (habit) => !checkedDays(checks, habit.id).has(today),
+  );
+  const checkedToday = dueHabits.length - openHabits.length;
+  const openTasks = agenda.late.length + agenda.today.length;
+  const summary = summarizeDay(
+    {
+      late: agenda.late,
+      tasks: agenda.today,
+      tasksDone: done.length,
+      habits: openHabits,
+      habitsDone: checkedToday,
+    },
+    timeOf(now),
+  );
   const goal = focusedGoal(goals);
   const empty = tasks.length + habits.length + goals.length === 0;
 
@@ -47,31 +65,35 @@ export function TodayPage() {
         </Card>
       ) : (
         <>
-          {agenda.late.length > 0 && (
-            <Section title="Atrasadas" count={agenda.late.length}>
-              {agenda.late.map((task) => (
-                <TaskRow key={task.id} task={task} today={today} showDay />
-              ))}
-            </Section>
-          )}
-          <Section title="Tarefas" count={agenda.today.length || undefined}>
-            {agenda.today.map((task) => (
+          {summary && <DaySummaryCard summary={summary} />}
+          <Section
+            title="Tarefas"
+            count={
+              openTasks === 0
+                ? undefined
+                : openTasks === 1
+                  ? '1 aberta'
+                  : `${openTasks} abertas`
+            }
+          >
+            {[...agenda.late, ...agenda.today].map((task) => (
               <TaskRow key={task.id} task={task} today={today} />
             ))}
-            {agenda.today.length === 0 && (
-              <Text tone="mutedForeground">
+            {openTasks === 0 && (
+              <Text tone="mutedForeground" style={styles.empty}>
                 {done.length > 0
-                  ? 'Tudo feito por hoje.'
+                  ? 'Nenhuma tarefa aberta.'
                   : 'Nada marcado para hoje.'}
               </Text>
             )}
           </Section>
           {habits.length > 0 && (
             <Section
-              title={
+              title="Hábitos"
+              count={
                 dueHabits.length > 0
-                  ? `Hábitos  ${checkedToday} de ${dueHabits.length}`
-                  : 'Hábitos'
+                  ? `${checkedToday} de ${dueHabits.length}`
+                  : undefined
               }
               action={{
                 label: 'Ver todos',
@@ -84,17 +106,23 @@ export function TodayPage() {
                   habit={habit}
                   checks={checks}
                   today={today}
+                  showStreak={false}
                 />
               ))}
               {dueHabits.length === 0 && (
-                <Text tone="mutedForeground">Hoje é dia de folga.</Text>
+                <Text tone="mutedForeground" style={styles.empty}>
+                  Hoje é dia de folga.
+                </Text>
               )}
             </Section>
           )}
           {goal && (
-            <Section title="Meta em foco">
-              <GoalCard goal={goal} tasks={tasks} today={today} />
-            </Section>
+            <GoalCard
+              goal={goal}
+              tasks={tasks}
+              today={today}
+              label="Meta em foco"
+            />
           )}
           {done.length > 0 && (
             <Section
@@ -116,3 +144,5 @@ export function TodayPage() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ empty: { paddingBottom: 10 } });
