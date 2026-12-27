@@ -3,6 +3,7 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { useUpdateChecks } from '@/features/app-update';
 import { useReminders } from '@/features/reminders';
 import { queryClient } from '@/shared/api';
 import { records, useRecordsOf, useRecordsState } from '@/shared/records';
@@ -18,6 +19,7 @@ export default function RootLayout() {
   const { background } = useTheme();
   useRecordsOf(subject);
   useReminders();
+  useUpdateChecks();
 
   const broken = subject !== null && owner === null && storageFailed;
   const ready =

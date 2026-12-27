@@ -24,10 +24,11 @@ RUN npm ci --omit=dev --ignore-scripts \
 
 FROM node:24.16.0-slim AS runtime
 WORKDIR /app
-ENV NODE_ENV=production PORT=9100
+ENV NODE_ENV=production PORT=9100 LIFEHUB_UPDATE_DIR=/app/update
 COPY --from=production-deps --chown=node:node /app/package.json ./
 COPY --from=production-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --chown=node:node update ./update
 USER node
 EXPOSE 9100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s --retries=3 \

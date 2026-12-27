@@ -6,6 +6,10 @@ dist/
 build/
 *.tsbuildinfo
 
+# app update built by app/scripts/export-update.sh
+/update/*
+!/update/.gitkeep
+
 # logs
 logs/
 *.log
