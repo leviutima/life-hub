@@ -21,7 +21,7 @@ export { Ring } from './Ring';
 export { Row } from './Row';
 export { Rows } from './Rows';
 export { Screen } from './Screen';
-export { Section } from './Section';
+export { Section, SectionHeader } from './Section';
 export { Sheet } from './Sheet';
 export { SwitchRow } from './SwitchRow';
 export { Text } from './Text';

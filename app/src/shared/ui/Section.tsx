@@ -1,47 +1,59 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Card } from './Card';
+import { Rows } from './Rows';
 import { Text } from './Text';
 
-interface Props {
+interface HeaderProps {
   title: string;
-  count?: number;
+  count?: number | string;
   action?: { label: string; onPress: () => void };
-  children?: ReactNode;
 }
 
-export function Section({ title, count, action, children }: Props) {
+export function SectionHeader({ title, count, action }: HeaderProps) {
   return (
-    <View>
-      <View style={styles.header}>
-        <Text variant="heading" accessibilityRole="header">
-          {title}
-          {count !== undefined && (
-            <Text variant="heading" tone="mutedForeground">{`  ${count}`}</Text>
-          )}
+    <View style={styles.header}>
+      <Text variant="heading" accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {count !== undefined && (
+        <Text variant="small" tone="mutedForeground">
+          {count}
         </Text>
-        {action && (
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={action.onPress}
-          >
-            <Text variant="small" medium tone="mutedForeground">
-              {action.label}
-            </Text>
-          </Pressable>
-        )}
-      </View>
-      {children}
+      )}
+      {action && (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={12}
+          onPress={action.onPress}
+        >
+          <Text variant="small" medium>
+            {action.label}
+          </Text>
+        </Pressable>
+      )}
     </View>
+  );
+}
+
+export function Section({
+  children,
+  ...header
+}: HeaderProps & { children?: ReactNode }) {
+  return (
+    <Card content="rows">
+      <SectionHeader {...header} />
+      <Rows>{children}</Rows>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
-    minHeight: 32,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 12,
   },
+  title: { flex: 1 },
 });

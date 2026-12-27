@@ -2,8 +2,7 @@ import { byDeadline, GoalCard, useGoals } from '@/entities/goal';
 import { useTasks } from '@/entities/task';
 import { SyncNotice } from '@/features/sync-status';
 import { useToday } from '@/shared/lib';
-import { Card, Screen, Section, Text } from '@/shared/ui';
-import { View } from 'react-native';
+import { Card, Screen, SectionHeader, Text } from '@/shared/ui';
 
 export function GoalsPage() {
   const today = useToday();
@@ -22,22 +21,15 @@ export function GoalsPage() {
           </Text>
         </Card>
       )}
-      {open.length > 0 && (
-        <View style={{ gap: 12 }}>
-          {open.map((goal) => (
-            <GoalCard key={goal.id} goal={goal} tasks={tasks} today={today} />
-          ))}
-        </View>
-      )}
+      {open.map((goal) => (
+        <GoalCard key={goal.id} goal={goal} tasks={tasks} today={today} />
+      ))}
       {reached.length > 0 && (
-        <Section title="Alcançadas" count={reached.length}>
-          <View style={{ gap: 12 }}>
-            {reached.map((goal) => (
-              <GoalCard key={goal.id} goal={goal} tasks={tasks} today={today} />
-            ))}
-          </View>
-        </Section>
+        <SectionHeader title="Alcançadas" count={reached.length} />
       )}
+      {reached.map((goal) => (
+        <GoalCard key={goal.id} goal={goal} tasks={tasks} today={today} />
+      ))}
     </Screen>
   );
 }
