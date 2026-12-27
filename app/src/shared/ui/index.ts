@@ -17,6 +17,7 @@ export { Meter } from './Meter';
 export { NumberInput } from './NumberInput';
 export { pickDay, pickTime } from './pick-moment';
 export { RemoveButton } from './RemoveButton';
+export { Ring } from './Ring';
 export { Row } from './Row';
 export { Rows } from './Rows';
 export { Screen } from './Screen';
