@@ -18,6 +18,18 @@ If the new copy does not become healthy, the old one keeps serving and the phone
 4. Add the site from `Caddyfile.example` to the Caddyfile and reload Caddy.
 5. Copy `systemd/` to `/etc/systemd/system` and enable `life-hub-deploy.timer`, `life-hub-watch.timer` and `life-hub-backup.timer`.
 
+## App updates
+
+- **Code of the app.** The release workflow bundles it into the backend image, without any address. When the phone asks, the backend adds the addresses of this server, signs the answer with `app/update-key.pem` and the app downloads it. Install the key once:
+
+  ```sh
+  mkdir -p /opt/life-hub/app/releases
+  install -m 600 update-key.pem /opt/life-hub/app/update-key.pem
+  ```
+
+  The key must be readable by the user with id 1000, the one inside the container. Without it the phone is told there is nothing new.
+- **Native part.** `app/scripts/publish-apk.sh` puts a signed APK in `app/releases` and the app offers to install it.
+
 ## Backup
 
 `backup.sh` runs as root every hour and keeps one encrypted copy per day in `/var/backups/life-hub`, the last 30. When `LIFEHUB_BACKUP_TO` is set it also sends each copy to that computer through Taildrop, waiting for it to be on. The phone gets one alert a day while a copy fails or stays unsent for more than 3 days.

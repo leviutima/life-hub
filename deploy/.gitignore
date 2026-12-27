@@ -6,3 +6,4 @@ alerts.env
 .deploy.lock
 .watch/
 backups/
+app/

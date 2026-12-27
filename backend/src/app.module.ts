@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { AppDeliveryModule } from './modules/app-delivery/app-delivery.module.js';
 import { ComputerModule } from './modules/computer/computer.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { RecordsModule } from './modules/records/records.module.js';
@@ -25,6 +26,7 @@ import { AccessGuard } from './shared/presentation/guards/access.guard.js';
     HealthModule,
     ComputerModule,
     RecordsModule,
+    AppDeliveryModule,
     ServerModule,
   ],
   providers: [

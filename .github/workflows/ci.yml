@@ -148,5 +148,8 @@ jobs:
       - name: Check library versions
         run: npx expo install --check
 
+      - name: Check that native changes come with a new version
+        run: npm run native:check
+
       - name: Bundle for Android
-        run: npx expo export --platform android
+        run: scripts/export-update.sh dist

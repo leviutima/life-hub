@@ -9,6 +9,7 @@ import {
   useHabits,
 } from '@/entities/habit';
 import { agendaOf, doneOn, TaskRow, useTasks } from '@/entities/task';
+import { UpdateNotice } from '@/features/app-update';
 import { RemindersNotice } from '@/features/reminders';
 import { SyncNotice } from '@/features/sync-status';
 import { formatLongDay, useToday } from '@/shared/lib';
@@ -36,6 +37,7 @@ export function TodayPage() {
     <Screen title="Hoje" subtitle={formatLongDay(today)}>
       <SyncNotice />
       <RemindersNotice />
+      <UpdateNotice />
       {empty ? (
         <Card>
           <Text variant="heading">Seu dia começa aqui</Text>
