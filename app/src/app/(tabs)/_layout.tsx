@@ -29,7 +29,7 @@ export default function TabsLayout() {
           tabBarLabelStyle: { fontFamily: 'Inter', fontWeight: '500' },
           tabBarStyle: {
             height: TAB_BAR_HEIGHT + insets.bottom,
-            backgroundColor: theme.background,
+            backgroundColor: theme.card,
             borderTopColor: theme.border,
             elevation: 0,
           },
