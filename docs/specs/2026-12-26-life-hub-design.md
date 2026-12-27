@@ -54,7 +54,7 @@ Regras:
 
 ## Visual
 
-Os componentes do `@leviutima/ds` são refeitos para React Native em `app/src/shared/ui`, com os mesmos nomes, variantes, cores e fonte.
+Os componentes do `@leviutima/ds` são refeitos para React Native em `app/src/shared/ui`, com os mesmos nomes, variantes e fonte. As cores e os blocos seguem o [visual em camadas](2026-12-27-layered-look-design.md).
 
 ## Testes
 

@@ -19,12 +19,20 @@ interface Props {
   habit: Habit;
   checks: readonly HabitCheck[];
   today: Day;
+  showStreak?: boolean;
 }
 
-export function HabitRow({ habit, checks, today }: Props) {
+export function HabitRow({ habit, checks, today, showStreak = true }: Props) {
   const router = useRouter();
   const checked = checkedDays(checks, habit.id);
-  const streak = streakOf(habit, checked, today);
+  const details = habit.archived
+    ? 'Pausado'
+    : [
+        habit.time,
+        showStreak && describeStreak(streakOf(habit, checked, today)),
+      ]
+        .filter(Boolean)
+        .join(' · ');
   return (
     <View style={styles.row}>
       {isDue(habit, today) || checked.has(today) ? (
@@ -46,13 +54,11 @@ export function HabitRow({ habit, checks, today }: Props) {
       >
         <View style={styles.text}>
           <Text numberOfLines={2}>{habit.title}</Text>
-          <Text variant="small" tone="mutedForeground">
-            {habit.archived
-              ? 'Pausado'
-              : [habit.time, describeStreak(streak)]
-                  .filter(Boolean)
-                  .join(' · ')}
-          </Text>
+          {details !== '' && (
+            <Text variant="small" tone="mutedForeground">
+              {details}
+            </Text>
+          )}
         </View>
         <Dots days={lastDays(habit, checked, today, VISIBLE_DAYS)} />
       </Pressable>
@@ -108,11 +114,11 @@ const styles = StyleSheet.create({
   gap: { width: 48 },
   open: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
   text: { flex: 1 },
   dots: { flexDirection: 'row', gap: 4 },
