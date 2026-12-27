@@ -1,18 +1,7 @@
-import { INestApplication } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { Test } from '@nestjs/testing';
-import { exportJWK, generateKeyPair, createLocalJWKSet, SignJWT } from 'jose';
-import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
-import { Clock } from '../src/shared/application/time/clock.js';
-import { GatehouseKeys } from '../src/shared/infrastructure/auth/gatehouse-keys.js';
-import type { Env } from '../src/shared/infrastructure/config/env.schema.js';
-import { PrismaService } from '../src/shared/infrastructure/prisma/prisma.service.js';
-import { ManualClock } from '../src/shared/testing/test-clock.js';
-
-type Keys = Awaited<ReturnType<typeof generateKeyPair>>;
-type Method = 'get' | 'post' | 'delete';
+import { generateKeyPair } from 'jose';
+import type { PrismaService } from '../src/shared/infrastructure/prisma/prisma.service.js';
+import type { ManualClock } from '../src/shared/testing/test-clock.js';
+import { type Method, TestApp, type TokenOptions } from './support/test-app.js';
 
 const measurement = {
   hostname: 'servidor',
@@ -35,45 +24,17 @@ const measurement = {
 };
 
 describe('Life Hub (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: TestApp;
   let prisma: PrismaService;
   let clock: ManualClock;
-  let keys: Keys;
-  let issuer: string;
   let owner: string;
   let guest: string;
   let pc: string;
   let server: string;
 
-  interface TokenOptions {
-    clientId?: string;
-    roles?: string[];
-    claims?: Record<string, unknown>;
-    signer?: Keys;
-    typ?: string;
-    expiresIn?: string;
-    realm?: string;
-  }
-
-  const token = ({
-    clientId = 'life-hub-app',
-    roles = [],
-    claims = {},
-    signer = keys,
-    typ = 'at+jwt',
-    expiresIn = '5m',
-    realm = issuer,
-  }: TokenOptions = {}) =>
-    new SignJWT({ client_id: clientId, realm_access: { roles }, ...claims })
-      .setProtectedHeader({ alg: 'ES256', typ, kid: 'test' })
-      .setIssuer(realm)
-      .setAudience(realm)
-      .setSubject('user-1')
-      .setExpirationTime(expiresIn)
-      .sign(signer.privateKey);
-
+  const token = (options?: TokenOptions) => app.token(options);
   const call = (method: Method, path: string, bearer: string) =>
-    request(app.getHttpServer())[method](path).auth(bearer, { type: 'bearer' });
+    app.call(method, path, bearer);
   const heartbeat = (runningCommandId?: string) =>
     call('post', '/agents/pc/heartbeat', pc).send({
       name: 'PC',
@@ -85,25 +46,8 @@ describe('Life Hub (e2e)', () => {
   const nextWake = () => call('post', '/agents/server/commands/next', server);
 
   beforeAll(async () => {
-    keys = await generateKeyPair('ES256');
-    clock = new ManualClock(new Date());
-    const jwk = await exportJWK(keys.publicKey);
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(GatehouseKeys)
-      .useValue({
-        resolve: createLocalJWKSet({
-          keys: [{ ...jwk, alg: 'ES256', kid: 'test' }],
-        }),
-      })
-      .overrideProvider(Clock)
-      .useValue(clock)
-      .compile();
-    app = moduleRef.createNestApplication();
-    await app.init();
-    prisma = app.get(PrismaService);
-    issuer = app
-      .get<ConfigService<Env, true>>(ConfigService)
-      .get('LIFEHUB_ISSUER', { infer: true });
+    app = await TestApp.start();
+    ({ prisma, clock } = app);
     owner = await token({ roles: ['admin-hub'] });
     guest = await token();
     pc = await token({ clientId: 'life-hub-pc' });
@@ -121,7 +65,7 @@ describe('Life Hub (e2e)', () => {
   });
 
   it('answers the health checks without a token', async () => {
-    await request(app.getHttpServer()).get('/health/ready').expect(200);
+    await app.request().get('/health/ready').expect(200);
   });
 
   describe('access', () => {
@@ -142,8 +86,8 @@ describe('Life Hub (e2e)', () => {
     });
 
     it('refuses a request without a token', async () => {
-      await request(app.getHttpServer()).get('/computer').expect(401);
-      await request(app.getHttpServer()).get('/server').expect(401);
+      await app.request().get('/computer').expect(401);
+      await app.request().get('/server').expect(401);
     });
 
     it('lets anyone signed in to the app look, but only the power role act', async () => {

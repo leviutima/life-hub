@@ -1,0 +1,120 @@
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { Day } from '@/shared/lib';
+import { Checkbox, Text, useTheme } from '@/shared/ui';
+import { toggleHabit } from '../api/habits';
+import {
+  checkedDays,
+  isDue,
+  lastDays,
+  streakOf,
+  type Habit,
+  type HabitCheck,
+  type HabitDay,
+} from '../model/habit';
+
+const VISIBLE_DAYS = 7;
+
+interface Props {
+  habit: Habit;
+  checks: readonly HabitCheck[];
+  today: Day;
+}
+
+export function HabitRow({ habit, checks, today }: Props) {
+  const router = useRouter();
+  const checked = checkedDays(checks, habit.id);
+  const streak = streakOf(habit, checked, today);
+  return (
+    <View style={styles.row}>
+      {isDue(habit, today) || checked.has(today) ? (
+        <Checkbox
+          label={habit.title}
+          checked={checked.has(today)}
+          onPress={() => toggleHabit(habit.id, today)}
+        />
+      ) : (
+        <View style={styles.gap} />
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Abre o hábito"
+        onPress={() =>
+          router.push({ pathname: '/habit/[id]', params: { id: habit.id } })
+        }
+        style={styles.open}
+      >
+        <View style={styles.text}>
+          <Text numberOfLines={2}>{habit.title}</Text>
+          <Text variant="small" tone="mutedForeground">
+            {habit.archived
+              ? 'Pausado'
+              : [habit.time, describeStreak(streak)]
+                  .filter(Boolean)
+                  .join(' · ')}
+          </Text>
+        </View>
+        <Dots days={lastDays(habit, checked, today, VISIBLE_DAYS)} />
+      </Pressable>
+    </View>
+  );
+}
+
+function Dots({ days }: { days: HabitDay[] }) {
+  const theme = useTheme();
+  const done = days.filter(({ state }) => state === 'done').length;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`Feito em ${done} dos últimos ${days.length} dias`}
+      style={styles.dots}
+    >
+      {days.map(({ day, state }) => (
+        <View
+          key={day}
+          style={[
+            styles.dot,
+            {
+              backgroundColor:
+                state === 'done'
+                  ? theme.foreground
+                  : state === 'off'
+                    ? theme.subtleHover
+                    : 'transparent',
+              borderColor:
+                state === 'done'
+                  ? theme.foreground
+                  : state === 'off'
+                    ? theme.subtleHover
+                    : theme.disabled,
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+function describeStreak(streak: number): string {
+  return streak === 0
+    ? 'Comece hoje'
+    : streak === 1
+      ? '1 vez seguida'
+      : `${streak} vezes seguidas`;
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', marginLeft: -12 },
+  gap: { width: 48 },
+  open: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 6,
+  },
+  text: { flex: 1 },
+  dots: { flexDirection: 'row', gap: 4 },
+  dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1 },
+});

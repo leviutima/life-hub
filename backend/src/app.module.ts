@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ComputerModule } from './modules/computer/computer.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { RecordsModule } from './modules/records/records.module.js';
 import { ServerModule } from './modules/server/server.module.js';
 import { AuthModule } from './shared/infrastructure/auth/auth.module.js';
 import { validateEnv } from './shared/infrastructure/config/env.schema.js';
@@ -23,6 +24,7 @@ import { AccessGuard } from './shared/presentation/guards/access.guard.js';
     AuthModule,
     HealthModule,
     ComputerModule,
+    RecordsModule,
     ServerModule,
   ],
   providers: [
