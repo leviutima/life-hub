@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     borderTopWidth: 1,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     paddingHorizontal: 20,
     paddingTop: 20,
     gap: 16,

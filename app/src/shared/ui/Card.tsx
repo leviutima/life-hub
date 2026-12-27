@@ -1,13 +1,18 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 import { radius, useTheme } from './theme';
 
-export function Card({ style, ...props }: ViewProps) {
+interface Props extends ViewProps {
+  content?: 'text' | 'fields' | 'rows';
+}
+
+export function Card({ content = 'text', style, ...props }: Props) {
   const theme = useTheme();
   return (
     <View
       style={[
         styles.card,
-        { borderColor: theme.border, backgroundColor: theme.background },
+        contents[content],
+        { backgroundColor: theme.card, boxShadow: theme.shadow },
         style,
       ]}
       {...props}
@@ -16,5 +21,11 @@ export function Card({ style, ...props }: ViewProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.md, padding: 16, gap: 12 },
+  card: { borderRadius: radius.lg, paddingHorizontal: 16 },
+});
+
+const contents = StyleSheet.create({
+  text: { paddingVertical: 16, gap: 12 },
+  fields: { paddingVertical: 16, gap: 20 },
+  rows: { paddingVertical: 8 },
 });
