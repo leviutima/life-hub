@@ -24,7 +24,7 @@ export function Input({ style, editable = true, ...props }: InputProps) {
         styles.input,
         {
           color: editable ? theme.foreground : theme.disabled,
-          backgroundColor: editable ? theme.background : theme.subtle,
+          backgroundColor: editable ? theme.card : theme.subtle,
           borderColor:
             focused || field?.error ? theme.foreground : theme.border,
         },
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     fontFamily: 'Inter',
     fontSize: 16,
   },

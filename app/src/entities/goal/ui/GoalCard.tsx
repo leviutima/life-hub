@@ -19,12 +19,14 @@ interface Props {
   goal: Goal;
   tasks: readonly LinkedTask[];
   today: Day;
+  label?: string;
 }
 
-export function GoalCard({ goal, tasks, today }: Props) {
+export function GoalCard({ goal, tasks, today, label }: Props) {
   const router = useRouter();
   const progress = progressOf(goal, tasks);
   const details = [
+    label,
     goal.doneAt
       ? 'Alcançada'
       : goal.deadline && describeDeadline(goal.deadline, today),
@@ -40,23 +42,25 @@ export function GoalCard({ goal, tasks, today }: Props) {
       style={({ pressed }) => pressed && styles.pressed}
     >
       <Card>
-        <View>
-          <Text variant="heading" numberOfLines={2}>
-            {goal.title}
-          </Text>
-          {details.length > 0 && (
-            <Text variant="small" tone="mutedForeground">
-              {details.join(' · ')}
+        <View style={styles.header}>
+          <View style={styles.title}>
+            <Text variant="heading" numberOfLines={2}>
+              {goal.title}
             </Text>
-          )}
-        </View>
-        <Meter label={goal.title} percent={progress.percent} />
-        <View style={styles.numbers}>
-          <Text variant="small">{describeProgress(progress)}</Text>
-          <Text variant="small" medium>
+            {details.length > 0 && (
+              <Text variant="small" tone="mutedForeground">
+                {details.join(' · ')}
+              </Text>
+            )}
+          </View>
+          <Text variant="value">
             {formatPercent(Math.floor(progress.percent))}
           </Text>
         </View>
+        <Meter label={goal.title} percent={progress.percent} />
+        <Text variant="small" tone="mutedForeground">
+          {describeProgress(progress)}
+        </Text>
       </Card>
     </Pressable>
   );
@@ -81,5 +85,6 @@ function describeDeadline(deadline: Day, today: Day): string {
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
-  numbers: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { flex: 1 },
 });

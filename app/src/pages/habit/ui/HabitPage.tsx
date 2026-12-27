@@ -52,16 +52,18 @@ function HabitForm({ habit }: { habit: Habit }) {
   const update = (changes: Partial<Habit>) => habits.update(habit.id, changes);
   return (
     <>
-      <Field label="Hábito">
-        <DraftInput
-          required
-          multiline
-          submitBehavior="blurAndSubmit"
-          maxLength={200}
-          value={habit.title}
-          onSave={(title) => update({ title })}
-        />
-      </Field>
+      <Card>
+        <Field label="Hábito">
+          <DraftInput
+            required
+            multiline
+            submitBehavior="blurAndSubmit"
+            maxLength={200}
+            value={habit.title}
+            onSave={(title) => update({ title })}
+          />
+        </Field>
+      </Card>
       <Card>
         <Row label="Sequência atual">
           {String(streakOf(habit, checked, today))}
@@ -70,39 +72,43 @@ function HabitForm({ habit }: { habit: Habit }) {
           {String(done)}
         </Row>
       </Card>
-      <Choice
-        label="Marcar os últimos dias"
-        options={history
-          .slice(-EDITABLE_DAYS)
-          .reverse()
-          .map(({ day }) => ({ value: day, label: formatDay(day, today) }))}
-        isSelected={(day) => checked.has(day)}
-        onSelect={(day) => toggleHabit(habit.id, day)}
-      />
-      <WeekdayChoice
-        label="Dias do hábito"
-        selected={habit.weekdays}
-        onChange={(weekdays) => update({ weekdays })}
-      />
-      <Choice<null>
-        label="Lembrete"
-        options={[{ value: null, label: 'Sem lembrete' }]}
-        isSelected={() => habit.time === null}
-        onSelect={() => update({ time: null })}
-      >
-        <Chip
-          selected={habit.time !== null}
-          onPress={() => pickTime(habit.time, (time) => update({ time }))}
+      <Card>
+        <Choice
+          label="Marcar os últimos dias"
+          options={history
+            .slice(-EDITABLE_DAYS)
+            .reverse()
+            .map(({ day }) => ({ value: day, label: formatDay(day, today) }))}
+          isSelected={(day) => checked.has(day)}
+          onSelect={(day) => toggleHabit(habit.id, day)}
+        />
+      </Card>
+      <Card content="fields">
+        <WeekdayChoice
+          label="Dias do hábito"
+          selected={habit.weekdays}
+          onChange={(weekdays) => update({ weekdays })}
+        />
+        <Choice<null>
+          label="Lembrete"
+          options={[{ value: null, label: 'Sem lembrete' }]}
+          isSelected={() => habit.time === null}
+          onSelect={() => update({ time: null })}
         >
-          {habit.time ?? 'Escolher hora'}
-        </Chip>
-      </Choice>
-      <SwitchRow
-        label="Pausado"
-        hint="Sai da tela Hoje e para de lembrar. O histórico fica."
-        value={habit.archived}
-        onChange={(archived) => update({ archived })}
-      />
+          <Chip
+            selected={habit.time !== null}
+            onPress={() => pickTime(habit.time, (time) => update({ time }))}
+          >
+            {habit.time ?? 'Escolher hora'}
+          </Chip>
+        </Choice>
+        <SwitchRow
+          label="Pausado"
+          hint="Sai da tela Hoje e para de lembrar. O histórico fica."
+          value={habit.archived}
+          onChange={(archived) => update({ archived })}
+        />
+      </Card>
       <RemoveButton
         title="Apagar este hábito?"
         description="O histórico dele também é apagado. Para só dar um tempo, use Pausado."

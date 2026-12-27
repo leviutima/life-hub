@@ -123,10 +123,10 @@ const FOCUS_DELAY_MS = 60;
 const styles = StyleSheet.create({
   button: {
     position: 'absolute',
-    right: 20,
+    right: 16,
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,

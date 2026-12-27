@@ -94,7 +94,7 @@ export function LineChart({
               cy={marked.y}
               r={4}
               fill={theme.foreground}
-              stroke={theme.background}
+              stroke={theme.card}
               strokeWidth={2}
             />
           )}

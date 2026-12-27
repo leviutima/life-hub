@@ -55,16 +55,18 @@ function GoalForm({ goal }: { goal: Goal }) {
   const now = () => new Date().toISOString();
   return (
     <>
-      <Field label="Meta">
-        <DraftInput
-          required
-          multiline
-          submitBehavior="blurAndSubmit"
-          maxLength={200}
-          value={goal.title}
-          onSave={(title) => update({ title })}
-        />
-      </Field>
+      <Card>
+        <Field label="Meta">
+          <DraftInput
+            required
+            multiline
+            submitBehavior="blurAndSubmit"
+            maxLength={200}
+            value={goal.title}
+            onSave={(title) => update({ title })}
+          />
+        </Field>
+      </Card>
       <Card>
         <Text variant="value">{`${Math.floor(progress.percent)}%`}</Text>
         <Meter label="Progresso" percent={progress.percent} />
@@ -78,41 +80,47 @@ function GoalForm({ goal }: { goal: Goal }) {
           {goal.doneAt ? 'Reabrir meta' : 'Marcar como alcançada'}
         </Button>
       </Card>
-      <MeasureFields
-        title={goal.title}
-        measure={goal.measure}
-        onChange={(measure) => update({ measure })}
-      />
-      <SwitchRow
-        label="Meta em foco"
-        hint="Aparece na tela Hoje. Só uma por vez."
-        value={goal.focusedAt !== null}
-        onChange={(focused) => focus(goal, focused ? now() : null)}
-      />
-      <Choice<null>
-        label="Prazo"
-        options={[{ value: null, label: 'Sem prazo' }]}
-        isSelected={() => goal.deadline === null}
-        onSelect={() => update({ deadline: null })}
-      >
-        <Chip
-          selected={goal.deadline !== null}
-          onPress={() =>
-            pickDay(goal.deadline, (deadline) => update({ deadline }))
-          }
+      <Card content="fields">
+        <MeasureFields
+          title={goal.title}
+          measure={goal.measure}
+          onChange={(measure) => update({ measure })}
+        />
+      </Card>
+      <Card content="fields">
+        <SwitchRow
+          label="Meta em foco"
+          hint="Aparece na tela Hoje. Só uma por vez."
+          value={goal.focusedAt !== null}
+          onChange={(focused) => focus(goal, focused ? now() : null)}
+        />
+        <Choice<null>
+          label="Prazo"
+          options={[{ value: null, label: 'Sem prazo' }]}
+          isSelected={() => goal.deadline === null}
+          onSelect={() => update({ deadline: null })}
         >
-          {goal.deadline ? formatDay(goal.deadline, today) : 'Escolher'}
-        </Chip>
-      </Choice>
-      <Choice
-        label="Área"
-        options={AREAS.map(({ id, name }) => ({ value: id, label: name }))}
-        isSelected={(value) => value === goal.area}
-        onSelect={(area) => update({ area: area === goal.area ? null : area })}
-      />
+          <Chip
+            selected={goal.deadline !== null}
+            onPress={() =>
+              pickDay(goal.deadline, (deadline) => update({ deadline }))
+            }
+          >
+            {goal.deadline ? formatDay(goal.deadline, today) : 'Escolher'}
+          </Chip>
+        </Choice>
+        <Choice
+          label="Área"
+          options={AREAS.map(({ id, name }) => ({ value: id, label: name }))}
+          isSelected={(value) => value === goal.area}
+          onSelect={(area) =>
+            update({ area: area === goal.area ? null : area })
+          }
+        />
+      </Card>
       <Section title="Tarefas ligadas" count={linked.length || undefined}>
         {linked.length === 0 ? (
-          <Text tone="mutedForeground">
+          <Text tone="mutedForeground" style={{ paddingBottom: 10 }}>
             Abra uma tarefa e escolha esta meta para ligar as duas.
           </Text>
         ) : (
@@ -124,14 +132,16 @@ function GoalForm({ goal }: { goal: Goal }) {
           ))
         )}
       </Section>
-      <Field label="Anotações">
-        <DraftInput
-          multiline
-          maxLength={2000}
-          value={goal.notes}
-          onSave={(notes) => update({ notes })}
-        />
-      </Field>
+      <Card>
+        <Field label="Anotações">
+          <DraftInput
+            multiline
+            maxLength={2000}
+            value={goal.notes}
+            onSave={(notes) => update({ notes })}
+          />
+        </Field>
+      </Card>
       <RemoveButton
         title="Apagar esta meta?"
         description="As tarefas ligadas continuam, só perdem a ligação."

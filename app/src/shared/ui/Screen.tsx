@@ -81,7 +81,7 @@ const FLOATING_BUTTON_SPACE = 104;
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, gap: 20 },
+  content: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 16, gap: 14 },
   header: { flexDirection: 'row', alignItems: 'flex-start' },
   title: { flex: 1 },
   back: {

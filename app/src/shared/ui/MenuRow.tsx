@@ -17,15 +17,11 @@ export function MenuRow({ icon: Icon, title, detail, onPress }: Props) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        {
-          borderColor: theme.border,
-          backgroundColor: pressed ? theme.subtleHover : theme.background,
-        },
-      ]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Icon color={theme.foreground} />
+      <View style={[styles.icon, { backgroundColor: theme.subtleHover }]}>
+        <Icon color={theme.foreground} />
+      </View>
       <View style={styles.text}>
         <Text medium>{title}</Text>
         {detail && (
@@ -41,14 +37,19 @@ export function MenuRow({ icon: Icon, title, detail, onPress }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 60,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderWidth: 1,
+  },
+  pressed: { opacity: 0.6 },
+  icon: {
+    width: 40,
+    height: 40,
     borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   text: { flex: 1 },
 });

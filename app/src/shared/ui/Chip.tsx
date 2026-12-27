@@ -29,7 +29,7 @@ export function Chip({ children, selected = false, onPress, onRemove }: Props) {
             ? theme.foreground
             : pressed
               ? theme.subtleHover
-              : theme.background,
+              : theme.card,
         },
       ]}
     >
