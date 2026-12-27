@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
+import { UpdateNotice, VersionCard } from '@/features/app-update';
 import { SyncCard } from '@/features/sync-status';
 import {
   AccountIcon,
@@ -40,6 +41,8 @@ export function MorePage() {
         />
       </View>
       <SyncCard />
+      <UpdateNotice />
+      <VersionCard />
     </Screen>
   );
 }
