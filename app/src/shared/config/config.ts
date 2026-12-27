@@ -1,15 +1,13 @@
+import Constants from 'expo-constants';
 import { z } from 'zod';
 
-const environmentSchema = z.object({
+const addressesSchema = z.object({
   lifeHubUrl: z.url(),
   issuer: z.url(),
 });
 
 export const config = {
-  ...environmentSchema.parse({
-    lifeHubUrl: process.env.EXPO_PUBLIC_LIFEHUB_URL,
-    issuer: process.env.EXPO_PUBLIC_GATEHOUSE_ISSUER,
-  }),
+  ...addressesSchema.parse(Constants.expoConfig?.extra),
   clientId: 'life-hub-app',
   redirectUri: 'lifehub://callback',
   powerRole: 'admin-hub',

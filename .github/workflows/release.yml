@@ -21,8 +21,39 @@ jobs:
     name: CI
     uses: ./.github/workflows/ci.yml
 
+  app-update:
+    name: App update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.16.0
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Bundle the app
+        run: app/scripts/export-update.sh "$RUNNER_TEMP/update"
+
+      - name: Keep it for the image
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-update
+          path: ${{ runner.temp }}/update
+          retention-days: 3
+
   images:
     name: Image (${{ matrix.image }})
+    needs: app-update
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -38,6 +69,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Bring the app update
+        if: matrix.target == 'runtime'
+        uses: actions/download-artifact@v8
+        with:
+          name: app-update
+          path: backend/update
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4

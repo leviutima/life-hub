@@ -11,7 +11,12 @@ x-backend: &backend
     LIFEHUB_PC_CLIENT_ID: life-hub-pc
     LIFEHUB_SERVER_CLIENT_ID: life-hub-server
     LIFEHUB_POWER_ROLE: admin-hub
+    LIFEHUB_PUBLIC_URL: ${LIFEHUB_URL:?set LIFEHUB_URL in .env}
+    LIFEHUB_UPDATE_KEY_FILE: /srv/app/update-key.pem
+    LIFEHUB_RELEASES_DIR: /srv/app/releases
     LIFEHUB_SHUTDOWN_DRAIN_SECONDS: 5
+  volumes:
+    - ./app:/srv/app:ro
   extra_hosts:
     - "${GATEHOUSE_HOST}:host-gateway"
   depends_on:
