@@ -18,6 +18,7 @@ export { NumberInput } from './NumberInput';
 export { pickDay, pickTime } from './pick-moment';
 export { RemoveButton } from './RemoveButton';
 export { Row } from './Row';
+export { Rows } from './Rows';
 export { Screen } from './Screen';
 export { Section } from './Section';
 export { Sheet } from './Sheet';
