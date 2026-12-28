@@ -25,5 +25,5 @@ export { Section, SectionHeader } from './Section';
 export { Sheet } from './Sheet';
 export { SwitchRow } from './SwitchRow';
 export { Text } from './Text';
-export { radius, useTheme } from './theme';
+export { radius, useTheme, type Accent } from './theme';
 export { WeekdayChoice } from './WeekdayChoice';
