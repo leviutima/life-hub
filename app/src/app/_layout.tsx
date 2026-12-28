@@ -75,7 +75,8 @@ export default function RootLayout() {
           <Stack.Screen name="urge/[id]" />
           <Stack.Screen name="computer" />
           <Stack.Screen name="server" />
-          <Stack.Screen name="account" />
+          <Stack.Screen name="tasks" />
+          <Stack.Screen name="goals" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signed-out'}>
           <Stack.Screen name="sign-in" />
