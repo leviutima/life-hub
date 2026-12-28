@@ -15,6 +15,10 @@ x-backend: &backend
     LIFEHUB_UPDATE_KEY_FILE: /srv/app/update-key.pem
     LIFEHUB_RELEASES_DIR: /srv/app/releases
     LIFEHUB_SHUTDOWN_DRAIN_SECONDS: 5
+    LIFEHUB_ASSISTANT_URL: ${LIFEHUB_ASSISTANT_URL:-}
+    LIFEHUB_ASSISTANT_CLIENT_ID: life-hub-events
+    LIFEHUB_ASSISTANT_CLIENT_SECRET: ${LIFEHUB_ASSISTANT_CLIENT_SECRET:-}
+    LIFEHUB_ASSISTANT_OWNER: ${LIFEHUB_ASSISTANT_OWNER:-}
   volumes:
     - ./app:/srv/app:ro
   extra_hosts:
