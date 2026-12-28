@@ -57,6 +57,11 @@ export function formatAmount(value: number): string {
   return decimals ? `${grouped},${decimals}` : grouped;
 }
 
+export function formatMoney(value: number): string {
+  const [whole, cents] = value.toFixed(2).split('.');
+  return `R$ ${formatAmount(Number(whole))},${cents}`;
+}
+
 export function parseAmount(text: string): number | null {
   const plain = text
     .trim()

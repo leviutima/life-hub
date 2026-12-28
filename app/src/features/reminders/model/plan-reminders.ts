@@ -4,6 +4,7 @@ import {
   type Habit,
   type HabitCheck,
 } from '@/entities/habit/model/habit';
+import type { ImpulseEntry } from '@/entities/impulse/model/impulse';
 import { dayAfter } from '@/entities/task/model/repeat';
 import type { Task } from '@/entities/task/model/task';
 import {
@@ -25,23 +26,25 @@ export interface Reminder {
   title: string;
   body: string;
   at: number;
-  url: `/task/${string}` | '/';
+  url: `/task/${string}` | `/urge/${string}` | '/';
 }
 
 export interface ReminderSources {
   tasks: readonly Task[];
   habits: readonly Habit[];
   checks: readonly HabitCheck[];
+  entries: readonly ImpulseEntry[];
 }
 
 export function planReminders(
-  { tasks, habits, checks }: ReminderSources,
+  { tasks, habits, checks, entries }: ReminderSources,
   now: number,
 ): Reminder[] {
   const limit = momentOf(addDays(dayOf(now), REMINDER_DAYS), '23:59');
   return [
     ...tasks.flatMap((task) => taskReminders(task, limit)),
     ...habits.flatMap((habit) => habitReminders(habit, checks, dayOf(now))),
+    ...entries.flatMap(pauseReminders),
   ]
     .filter(({ at }) => at > now && at <= limit)
     .sort((a, b) => a.at - b.at)
@@ -97,6 +100,21 @@ function taskReminders(task: Task, limit: number): Reminder[] {
     day = dayAfter(repeat, day);
   }
   return reminders;
+}
+
+function pauseReminders({ id, outcome, pauseUntil }: ImpulseEntry): Reminder[] {
+  if (outcome !== null || pauseUntil === null) {
+    return [];
+  }
+  return [
+    {
+      id: `urge:${id}`,
+      title: 'Como foi?',
+      body: 'Toque para contar.',
+      at: Date.parse(pauseUntil),
+      url: `/urge/${id}`,
+    },
+  ];
 }
 
 function habitReminders(

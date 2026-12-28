@@ -4,6 +4,7 @@ import {
   formatAmount,
   formatBytes,
   formatDuration,
+  formatMoney,
   formatPercent,
   parseAmount,
 } from './format';
@@ -53,4 +54,12 @@ it.each([
   ['1,2,3', null],
 ])('reads the amount %s', (text, value) => {
   expect(parseAmount(text)).toBe(value);
+});
+
+it.each([
+  [0, 'R$ 0,00'],
+  [35.5, 'R$ 35,50'],
+  [1234.567, 'R$ 1.234,57'],
+])('writes %f as money', (value, text) => {
+  expect(formatMoney(value)).toBe(text);
 });

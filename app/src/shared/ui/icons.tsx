@@ -106,6 +106,15 @@ export function HabitIcon(props: IconProps) {
   );
 }
 
+export function ImpulseIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M8 1.75l5.25 2v4c0 3.1-2.1 5.4-5.25 6.5-3.15-1.1-5.25-3.4-5.25-6.5v-4z" />
+      <Path d="M5.75 8l1.6 1.6 2.9-3.2" />
+    </Icon>
+  );
+}
+
 export function MoreIcon(props: IconProps) {
   return (
     <Icon {...props}>
