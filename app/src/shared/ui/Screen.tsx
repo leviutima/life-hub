@@ -18,12 +18,21 @@ interface Props {
   subtitle?: string;
   loading?: boolean;
   back?: boolean;
+  floating?: ReactNode;
   children: ReactNode;
 }
 
-export function Screen({ title, subtitle, loading, back, children }: Props) {
+export function Screen({
+  title,
+  subtitle,
+  loading,
+  back,
+  floating,
+  children,
+}: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const bottom = back ? insets.bottom : 0;
   return (
     <KeyboardAvoidingView
       behavior="padding"
@@ -36,7 +45,7 @@ export function Screen({ title, subtitle, loading, back, children }: Props) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: back ? insets.bottom + 24 : FLOATING_BUTTON_SPACE },
+          { paddingBottom: bottom + (floating ? FLOATING_BUTTON_SPACE : 24) },
         ]}
       >
         <View style={styles.header}>
@@ -58,6 +67,11 @@ export function Screen({ title, subtitle, loading, back, children }: Props) {
           children
         )}
       </ScrollView>
+      {floating && (
+        <View style={[styles.floating, { bottom: bottom + 20 }]}>
+          {floating}
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -93,4 +107,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   loading: { marginTop: 48 },
+  floating: { position: 'absolute', right: 16 },
 });
