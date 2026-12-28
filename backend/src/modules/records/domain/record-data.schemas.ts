@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RecordKind } from '../../domain/entities/record.entity.js';
+import { RecordKind } from './entities/record.entity.js';
 
 const day = z.iso.date();
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);

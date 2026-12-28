@@ -57,6 +57,17 @@ class PrismaOwnedRecords implements OwnedRecords {
     return rows.map(toStoredRecord);
   }
 
+  async existing(kinds: readonly string[]): Promise<StoredRecord[]> {
+    const rows = await this.tx.record.findMany({
+      where: {
+        owner: this.owner,
+        kind: { in: [...kinds] },
+        data: { not: Prisma.AnyNull },
+      },
+    });
+    return rows.map(toStoredRecord);
+  }
+
   async save(records: readonly StoredRecord[]): Promise<void> {
     const { owner } = this;
     for (const { kind, id, data, editedAt, version } of records) {

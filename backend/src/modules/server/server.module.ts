@@ -17,5 +17,6 @@ import { ServerController } from './presentation/controllers/server.controller.j
     GetServerUseCase,
     GetServerHistoryUseCase,
   ],
+  exports: [MeasurementRepository, GetServerUseCase],
 })
 export class ServerModule {}
