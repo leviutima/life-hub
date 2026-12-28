@@ -25,9 +25,36 @@ const habit = (changes: Partial<Habit> = {}): Habit => ({
   ...changes,
 });
 const plan = (sources: Partial<Parameters<typeof planReminders>[0]>) =>
-  planReminders({ tasks: [], habits: [], checks: [], ...sources }, now);
+  planReminders(
+    { tasks: [], habits: [], checks: [], entries: [], ...sources },
+    now,
+  );
 
 describe('planReminders', () => {
+  it('asks how it went when the pause ends, without naming the impulse', () => {
+    const entry = {
+      id: 'e',
+      impulseId: 'i',
+      at: new Date(now).toISOString(),
+      pauseUntil: new Date(now + 600_000).toISOString(),
+      outcome: null,
+      free: false,
+      place: null,
+      feeling: null,
+    };
+    expect(plan({ entries: [entry] })).toEqual([
+      {
+        id: 'urge:e',
+        title: 'Como foi?',
+        body: 'Toque para contar.',
+        at: now + 600_000,
+        url: '/urge/e',
+      },
+    ]);
+    expect(plan({ entries: [{ ...entry, outcome: 'resisted' }] })).toEqual([]);
+    expect(plan({ entries: [{ ...entry, pauseUntil: null }] })).toEqual([]);
+  });
+
   it('reminds at the time or before it', () => {
     expect(plan({ tasks: [task({})] })).toMatchObject([
       {

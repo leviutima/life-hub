@@ -61,9 +61,42 @@ export const goalDataSchema = z.object({
   createdAt: moment,
 });
 
+export const impulseDataSchema = z.object({
+  title,
+  reason: notes,
+  alternatives: z.array(z.string().trim().min(1).max(120)).max(12),
+  freeDays: weekdays,
+  cost: z.number().min(0).max(1e6).nullable(),
+  archived: z.boolean(),
+  createdAt: moment,
+});
+
+export const impulseEntryDataSchema = z.object({
+  impulseId: reference,
+  at: moment,
+  pauseUntil: moment.nullable(),
+  outcome: z.enum(['resisted', 'gave_in']).nullable(),
+  free: z.boolean(),
+  place: z.string().min(1).max(40).nullable(),
+  feeling: z.string().min(1).max(40).nullable(),
+});
+
+export const impulseDayDataSchema = z.object({ day });
+
+export const rewardDataSchema = z.object({
+  title,
+  level: z.number().int().min(1).max(100),
+  claimedAt: moment.nullable(),
+  createdAt: moment,
+});
+
 export const recordDataSchemas: Record<RecordKind, z.ZodType> = {
   [RecordKind.TASK]: taskDataSchema,
   [RecordKind.HABIT]: habitDataSchema,
   [RecordKind.HABIT_CHECK]: habitCheckDataSchema,
   [RecordKind.GOAL]: goalDataSchema,
+  [RecordKind.IMPULSE]: impulseDataSchema,
+  [RecordKind.IMPULSE_ENTRY]: impulseEntryDataSchema,
+  [RecordKind.IMPULSE_DAY]: impulseDayDataSchema,
+  [RecordKind.REWARD]: rewardDataSchema,
 };

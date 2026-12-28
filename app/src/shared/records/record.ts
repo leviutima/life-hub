@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
-export type RecordKind = 'task' | 'habit' | 'habit_check' | 'goal';
+export type RecordKind =
+  | 'task'
+  | 'habit'
+  | 'habit_check'
+  | 'goal'
+  | 'impulse'
+  | 'impulse_entry'
+  | 'impulse_day'
+  | 'reward';
 
 export const wireRecordSchema = z.object({
   kind: z.string(),

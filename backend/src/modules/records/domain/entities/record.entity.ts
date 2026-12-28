@@ -3,6 +3,10 @@ export const RecordKind = {
   HABIT: 'habit',
   HABIT_CHECK: 'habit_check',
   GOAL: 'goal',
+  IMPULSE: 'impulse',
+  IMPULSE_ENTRY: 'impulse_entry',
+  IMPULSE_DAY: 'impulse_day',
+  REWARD: 'reward',
 } as const;
 
 export type RecordKind = (typeof RecordKind)[keyof typeof RecordKind];

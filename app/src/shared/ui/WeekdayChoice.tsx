@@ -7,12 +7,14 @@ interface Props {
   label?: string;
   selected: readonly number[];
   onChange: (weekdays: number[]) => void;
+  allowNone?: boolean;
 }
 
 export function WeekdayChoice({
   label = 'Dias da semana',
   selected,
   onChange,
+  allowNone = false,
 }: Props) {
   return (
     <Choice
@@ -26,7 +28,7 @@ export function WeekdayChoice({
         const next = selected.includes(weekday)
           ? selected.filter((other) => other !== weekday)
           : [...selected, weekday].sort((a, b) => a - b);
-        if (next.length > 0) {
+        if (allowNone || next.length > 0) {
           onChange(next);
         }
       }}

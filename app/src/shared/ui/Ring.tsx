@@ -12,9 +12,10 @@ interface Props {
   label: string;
   done: number;
   total: number;
+  text?: string;
 }
 
-export function Ring({ label, done, total }: Props) {
+export function Ring({ label, done, total, text }: Props) {
   const theme = useTheme();
   const filled = total === 0 ? 0 : Math.min(1, done / total) * LENGTH;
   return (
@@ -49,7 +50,7 @@ export function Ring({ label, done, total }: Props) {
         )}
       </Svg>
       <Text variant="heading" maxFontSizeMultiplier={1.1}>
-        {`${done}/${total}`}
+        {text ?? `${done}/${total}`}
       </Text>
     </View>
   );

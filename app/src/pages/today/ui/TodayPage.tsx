@@ -11,6 +11,8 @@ import {
 } from '@/entities/habit';
 import { agendaOf, doneOn, TaskRow, useTasks } from '@/entities/task';
 import { UpdateNotice } from '@/features/app-update';
+import { CloseDayCard } from '@/features/close-day';
+import { UrgeCard } from '@/features/face-urge';
 import { RemindersNotice } from '@/features/reminders';
 import { SyncNotice } from '@/features/sync-status';
 import { formatLongDay, timeOf, useNow, useToday } from '@/shared/lib';
@@ -56,6 +58,8 @@ export function TodayPage() {
       <SyncNotice />
       <RemindersNotice />
       <UpdateNotice />
+      <CloseDayCard />
+      <UrgeCard />
       {empty ? (
         <Card>
           <Text variant="heading">Seu dia começa aqui</Text>
