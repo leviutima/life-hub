@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { useHabitChecks, useHabits } from '@/entities/habit';
+import { useImpulseEntries } from '@/entities/impulse';
 import { useTasks } from '@/entities/task';
 import { useToday } from '@/shared/lib';
 import { useRecordsState } from '@/shared/records';
@@ -33,6 +34,7 @@ export function useReminders(): void {
   const tasks = useTasks();
   const habits = useHabits();
   const checks = useHabitChecks();
+  const entries = useImpulseEntries();
   const today = useToday();
   const [opened, setOpened] = useState(0);
 
@@ -49,7 +51,10 @@ export function useReminders(): void {
     if (owner === null) {
       return;
     }
-    const planned = planReminders({ tasks, habits, checks }, Date.now());
+    const planned = planReminders(
+      { tasks, habits, checks, entries },
+      Date.now(),
+    );
     const update = async () => {
       if (planned.length === 0) {
         setBlocked(false);
@@ -61,5 +66,5 @@ export function useReminders(): void {
       await applyReminders(planned);
     };
     update().catch(() => setBlocked(true));
-  }, [owner, tasks, habits, checks, today, opened]);
+  }, [owner, tasks, habits, checks, entries, today, opened]);
 }
