@@ -6,3 +6,4 @@ export type {
   Server,
   Service,
 } from './model/server';
+export { describeServices, percentOf } from './model/usage';
