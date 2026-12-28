@@ -115,10 +115,10 @@ export function ImpulseIcon(props: IconProps) {
   );
 }
 
-export function MoreIcon(props: IconProps) {
+export function HouseIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <Path d="M2.25 4.25h11.5M2.25 8h11.5M2.25 11.75h11.5" />
+      <Path d="M2 7.5l6-5 6 5M3.75 6.25v7.25h8.5V6.25M6.5 13.5V9.75h3v3.75" />
     </Icon>
   );
 }

@@ -19,10 +19,17 @@ interface Props {
   habit: Habit;
   checks: readonly HabitCheck[];
   today: Day;
+  day?: Day;
   showStreak?: boolean;
 }
 
-export function HabitRow({ habit, checks, today, showStreak = true }: Props) {
+export function HabitRow({
+  habit,
+  checks,
+  today,
+  day = today,
+  showStreak = true,
+}: Props) {
   const router = useRouter();
   const checked = checkedDays(checks, habit.id);
   const details = habit.archived
@@ -35,11 +42,12 @@ export function HabitRow({ habit, checks, today, showStreak = true }: Props) {
         .join(' · ');
   return (
     <View style={styles.row}>
-      {isDue(habit, today) || checked.has(today) ? (
+      {day <= today && (isDue(habit, day) || checked.has(day)) ? (
         <Checkbox
           label={habit.title}
-          checked={checked.has(today)}
-          onPress={() => toggleHabit(habit.id, today)}
+          checked={checked.has(day)}
+          accent="habit"
+          onPress={() => toggleHabit(habit.id, day)}
         />
       ) : (
         <View style={styles.gap} />
@@ -68,6 +76,7 @@ export function HabitRow({ habit, checks, today, showStreak = true }: Props) {
 
 function Dots({ days }: { days: HabitDay[] }) {
   const theme = useTheme();
+  const { strong } = theme.accents.habit;
   const done = days.filter(({ state }) => state === 'done').length;
   return (
     <View
@@ -83,13 +92,13 @@ function Dots({ days }: { days: HabitDay[] }) {
             {
               backgroundColor:
                 state === 'done'
-                  ? theme.foreground
+                  ? strong
                   : state === 'off'
                     ? theme.subtleHover
                     : 'transparent',
               borderColor:
                 state === 'done'
-                  ? theme.foreground
+                  ? strong
                   : state === 'off'
                     ? theme.subtleHover
                     : theme.disabled,

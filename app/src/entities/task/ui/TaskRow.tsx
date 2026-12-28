@@ -29,6 +29,7 @@ export function TaskRow({ task, today, showDay = false }: Props) {
       <Checkbox
         label={task.title}
         checked={done}
+        accent="task"
         onPress={() => toggleTask(task)}
       />
       <Pressable

@@ -19,14 +19,12 @@ interface Props {
   goal: Goal;
   tasks: readonly LinkedTask[];
   today: Day;
-  label?: string;
 }
 
-export function GoalCard({ goal, tasks, today, label }: Props) {
+export function GoalCard({ goal, tasks, today }: Props) {
   const router = useRouter();
   const progress = progressOf(goal, tasks);
   const details = [
-    label,
     goal.doneAt
       ? 'Alcançada'
       : goal.deadline && describeDeadline(goal.deadline, today),
@@ -57,7 +55,7 @@ export function GoalCard({ goal, tasks, today, label }: Props) {
             {formatPercent(Math.floor(progress.percent))}
           </Text>
         </View>
-        <Meter label={goal.title} percent={progress.percent} />
+        <Meter label={goal.title} percent={progress.percent} accent="goal" />
         <Text variant="small" tone="mutedForeground">
           {describeProgress(progress)}
         </Text>

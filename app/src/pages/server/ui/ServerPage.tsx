@@ -1,5 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import {
+  percentOf,
   useServer,
   useServerHistory,
   type History,
@@ -131,10 +132,4 @@ function ServerDetails({
       </Card>
     </>
   );
-}
-
-function percentOf(usage: { usedBytes: number; totalBytes: number }): number {
-  return usage.totalBytes === 0
-    ? 0
-    : (usage.usedBytes / usage.totalBytes) * 100;
 }

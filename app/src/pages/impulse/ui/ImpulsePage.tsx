@@ -98,7 +98,7 @@ function ImpulseForm({ impulse }: { impulse: Impulse }) {
         )}
         <SwitchRow
           label="Pausado"
-          hint="Sai da tela Hoje. O histórico e os pontos ficam."
+          hint="Sai do Início. O histórico e os pontos ficam."
           value={impulse.archived}
           onChange={(archived) => update({ archived })}
         />
