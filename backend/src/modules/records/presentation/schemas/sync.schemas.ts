@@ -6,7 +6,7 @@ import {
   type RecordKey,
   RecordKind,
 } from '../../domain/entities/record.entity.js';
-import { recordDataSchemas } from './record-data.schemas.js';
+import { recordDataSchemas } from '../../domain/record-data.schemas.js';
 
 export const MAX_SYNC_CHANGES = 100;
 

@@ -1,3 +1,6 @@
+import { ANSWERS } from '../../assistant-skills/domain/answers.js';
+import { SKILLS } from '../../assistant-skills/domain/skills.js';
+
 export const EVENT_TITLES = {
   'computer.on': 'Computador ligou',
   'computer.off': 'Computador desligou',
@@ -45,4 +48,6 @@ export const REGISTRATION = {
     name,
     ...definition,
   })),
+  skills: SKILLS,
+  answers: ANSWERS,
 };
