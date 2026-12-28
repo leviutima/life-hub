@@ -6,6 +6,7 @@ import {
   Card,
   ComputerIcon,
   HabitIcon,
+  ImpulseIcon,
   MenuRow,
   Rows,
   Screen,
@@ -39,6 +40,12 @@ export function MorePage() {
             title="Hábitos"
             detail="Todos, inclusive os pausados"
             onPress={() => router.push('/habits')}
+          />
+          <MenuRow
+            icon={ImpulseIcon}
+            title="Impulsos"
+            detail="Regras, progresso e prêmios"
+            onPress={() => router.push('/impulses')}
           />
           <MenuRow
             icon={AccountIcon}

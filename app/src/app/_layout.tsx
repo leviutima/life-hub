@@ -69,6 +69,10 @@ export default function RootLayout() {
           <Stack.Screen name="goal/[id]" />
           <Stack.Screen name="habit/[id]" />
           <Stack.Screen name="habits" />
+          <Stack.Screen name="impulses" />
+          <Stack.Screen name="impulse/[id]" />
+          <Stack.Screen name="urge/index" />
+          <Stack.Screen name="urge/[id]" />
           <Stack.Screen name="computer" />
           <Stack.Screen name="server" />
           <Stack.Screen name="account" />
