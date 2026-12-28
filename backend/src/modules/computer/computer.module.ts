@@ -31,6 +31,8 @@ import { PcAgentController } from './presentation/controllers/pc-agent.controlle
     ComputerPresenceRepository,
     PollCommandsUseCase,
     FinishCommandUseCase,
+    GetComputerUseCase,
+    RequestPowerCommandUseCase,
   ],
 })
 export class ComputerModule {}
