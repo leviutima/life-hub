@@ -1,5 +1,5 @@
-import type { Computer, PowerAction } from '@/entities/computer/model/computer';
-import type { PowerStatus } from '@/entities/computer/model/power-status';
+import type { Computer, PowerAction } from './computer';
+import type { PowerStatus } from './power-status';
 import { formatAgo, formatDuration } from '@/shared/lib/format';
 
 const requests: Record<PowerAction, string> = {

@@ -1,5 +1,7 @@
 import { useColorScheme } from 'react-native';
 
+export type Accent = 'task' | 'habit' | 'goal' | 'impulse';
+
 export interface Theme {
   background: string;
   card: string;
@@ -10,6 +12,7 @@ export interface Theme {
   subtle: string;
   subtleHover: string;
   shadow?: string;
+  accents: Record<Accent, { strong: string; soft: string }>;
 }
 
 const light: Theme = {
@@ -22,6 +25,12 @@ const light: Theme = {
   subtle: '#f7f6f3',
   subtleHover: '#efeeeb',
   shadow: '0 1px 2px rgba(55, 53, 47, 0.06), 0 6px 16px rgba(55, 53, 47, 0.07)',
+  accents: {
+    task: { strong: '#1f5fbf', soft: '#e3edfb' },
+    habit: { strong: '#1c7a4f', soft: '#def3e8' },
+    goal: { strong: '#a15400', soft: '#fcebd3' },
+    impulse: { strong: '#7a3fb5', soft: '#f0e5fa' },
+  },
 };
 
 const dark: Theme = {
@@ -33,6 +42,12 @@ const dark: Theme = {
   border: '#3d3d3d',
   subtle: '#2b2b2b',
   subtleHover: '#333333',
+  accents: {
+    task: { strong: '#86b3f5', soft: '#26364f' },
+    habit: { strong: '#74cc9f', soft: '#1f3d2f' },
+    goal: { strong: '#eeaa5c', soft: '#45331d' },
+    impulse: { strong: '#c49df0', soft: '#3a2a4f' },
+  },
 };
 
 export const radius = { sm: 6, md: 12, lg: 18 };

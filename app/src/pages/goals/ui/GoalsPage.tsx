@@ -1,5 +1,6 @@
 import { byDeadline, GoalCard, useGoals } from '@/entities/goal';
 import { useTasks } from '@/entities/task';
+import { QuickAdd } from '@/features/quick-add';
 import { SyncNotice } from '@/features/sync-status';
 import { useToday } from '@/shared/lib';
 import { Card, Screen, SectionHeader, Text } from '@/shared/ui';
@@ -11,7 +12,7 @@ export function GoalsPage() {
   const open = goals.filter(({ doneAt }) => !doneAt);
   const reached = goals.filter(({ doneAt }) => doneAt);
   return (
-    <Screen title="Metas">
+    <Screen back title="Metas" floating={<QuickAdd initialKind="goal" />}>
       <SyncNotice />
       {goals.length === 0 && (
         <Card>

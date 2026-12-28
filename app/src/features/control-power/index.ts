@@ -1,2 +1,1 @@
-export { problems } from './model/power-message';
-export { PowerControls } from './ui/PowerControls';
+export { PowerCard } from './ui/PowerCard';

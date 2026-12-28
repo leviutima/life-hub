@@ -7,6 +7,7 @@ import {
   useTasks,
   type Agenda,
 } from '@/entities/task';
+import { QuickAdd } from '@/features/quick-add';
 import { SyncNotice } from '@/features/sync-status';
 import { useToday } from '@/shared/lib';
 import { Choice, Screen, Section, Text } from '@/shared/ui';
@@ -37,8 +38,10 @@ export function TasksPage() {
 
   return (
     <Screen
+      back
       title="Tarefas"
       subtitle={open === 1 ? '1 aberta' : `${open} abertas`}
+      floating={<QuickAdd initialKind="task" />}
     >
       <SyncNotice />
       {used.length > 0 && (
