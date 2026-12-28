@@ -83,3 +83,15 @@ model OutgoingEvent {
   @@index([at])
   @@map("outgoing_events")
 }
+
+model AssistantRequest {
+  id        String    @id
+  skill     String
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+  result    Json?
+  changes   Json?
+  undoneAt  DateTime? @map("undone_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("assistant_requests")
+}

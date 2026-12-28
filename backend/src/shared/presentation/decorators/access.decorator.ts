@@ -1,6 +1,7 @@
 import { SetMetadata } from '@nestjs/common';
 
-export type AccessLevel = 'public' | 'user' | 'power' | 'pc' | 'server';
+export type AccessLevel =
+  'public' | 'user' | 'power' | 'pc' | 'server' | 'assistant';
 
 export const ACCESS_KEY = 'lifehub:access';
 

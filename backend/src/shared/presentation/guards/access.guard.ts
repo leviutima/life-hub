@@ -68,7 +68,8 @@ export class AccessGuard implements CanActivate {
       key:
         | 'LIFEHUB_APP_CLIENT_ID'
         | 'LIFEHUB_PC_CLIENT_ID'
-        | 'LIFEHUB_SERVER_CLIENT_ID',
+        | 'LIFEHUB_SERVER_CLIENT_ID'
+        | 'LIFEHUB_ASSISTANT_CORE_CLIENT_ID',
     ) => clientId === this.config.get(key, { infer: true });
 
     switch (level) {
@@ -83,6 +84,12 @@ export class AccessGuard implements CanActivate {
         return client('LIFEHUB_PC_CLIENT_ID');
       case 'server':
         return client('LIFEHUB_SERVER_CLIENT_ID');
+      case 'assistant':
+        return (
+          client('LIFEHUB_ASSISTANT_CORE_CLIENT_ID') &&
+          this.config.get('LIFEHUB_ASSISTANT_OWNER', { infer: true }) !==
+            undefined
+        );
     }
   }
 }

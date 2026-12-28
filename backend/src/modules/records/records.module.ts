@@ -10,5 +10,6 @@ import { SyncController } from './presentation/controllers/sync.controller.js';
     { provide: RecordRepository, useClass: PrismaRecordRepository },
     SyncRecordsUseCase,
   ],
+  exports: [RecordRepository],
 })
 export class RecordsModule {}

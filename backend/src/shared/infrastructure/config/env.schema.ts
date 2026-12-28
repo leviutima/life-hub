@@ -42,6 +42,10 @@ export const envSchema = z
         .optional(),
     ),
     LIFEHUB_ASSISTANT_CLIENT_ID: z.string().min(1).default('life-hub-events'),
+    LIFEHUB_ASSISTANT_CORE_CLIENT_ID: z
+      .string()
+      .min(1)
+      .default('assistant-core'),
     LIFEHUB_ASSISTANT_CLIENT_SECRET: z.preprocess(
       blankAsMissing,
       z.string().min(1).optional(),
