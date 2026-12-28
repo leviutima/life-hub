@@ -209,6 +209,46 @@ describe('Sync (e2e)', () => {
     expect((await sync(ana)).records).toHaveLength(4);
   });
 
+  it('keeps impulses, their entries, closed days and rewards', async () => {
+    const impulse = {
+      title: 'Compras',
+      reason: 'Quero viajar',
+      alternatives: ['Dar uma volta'],
+      freeDays: [],
+      cost: 35.5,
+      archived: false,
+      createdAt: at(0),
+    };
+    const entry = {
+      impulseId: 'i1',
+      at: at(0),
+      pauseUntil: at(10),
+      outcome: null,
+      free: false,
+      place: null,
+      feeling: null,
+    };
+    const reward = {
+      title: 'Livro novo',
+      level: 5,
+      claimedAt: null,
+      createdAt: at(0),
+    };
+    const { rejected } = await sync(ana, 0, [
+      change('i1', 1, impulse, 'impulse'),
+      change('i2', 1, { ...impulse, freeDays: [7] }, 'impulse'),
+      change('e1', 1, entry, 'impulse_entry'),
+      change('e2', 1, { ...entry, outcome: 'resisted' }, 'impulse_entry'),
+      change('e3', 1, { ...entry, outcome: 'maybe' }, 'impulse_entry'),
+      change('2026-12-26', 1, { day: '2026-12-26' }, 'impulse_day'),
+      change('r1', 1, reward, 'reward'),
+      change('r2', 1, { ...reward, level: 0 }, 'reward'),
+    ]);
+
+    expect(rejected.map(({ id }) => id)).toEqual(['i2', 'e3', 'r2']);
+    expect((await sync(ana)).records).toHaveLength(5);
+  });
+
   it('delivers a long history in pages', async () => {
     await prisma.record.createMany({
       data: Array.from({ length: 501 }, (_, index) => ({
