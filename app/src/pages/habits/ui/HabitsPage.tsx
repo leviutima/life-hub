@@ -1,4 +1,5 @@
 import { HabitRow, useHabitChecks, useHabits } from '@/entities/habit';
+import { QuickAdd } from '@/features/quick-add';
 import { useToday } from '@/shared/lib';
 import { Screen, Section, Text } from '@/shared/ui';
 
@@ -9,10 +10,10 @@ export function HabitsPage() {
   const active = habits.filter(({ archived }) => !archived);
   const paused = habits.filter(({ archived }) => archived);
   return (
-    <Screen back title="Hábitos">
+    <Screen back title="Hábitos" floating={<QuickAdd initialKind="habit" />}>
       {habits.length === 0 && (
         <Text tone="mutedForeground">
-          Nenhum hábito ainda. Na tela Hoje, toque no + e escolha Hábito.
+          Nenhum hábito ainda. Toque no + para criar um.
         </Text>
       )}
       {active.length > 0 && (

@@ -9,11 +9,12 @@ import {
 } from 'react-native';
 import type { IconProps } from './icons';
 import { Text } from './Text';
-import { radius, useTheme } from './theme';
+import { radius, useTheme, type Accent } from './theme';
 
 interface Props extends Omit<PressableProps, 'children' | 'style'> {
   children: ReactNode;
   variant?: 'primary' | 'secondary' | 'ghost';
+  accent?: Accent;
   loading?: boolean;
   icon?: (props: IconProps) => ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -22,6 +23,7 @@ interface Props extends Omit<PressableProps, 'children' | 'style'> {
 export function Button({
   children,
   variant = 'primary',
+  accent,
   loading = false,
   disabled,
   icon: Icon,
@@ -37,7 +39,7 @@ export function Button({
       return variant === 'ghost' ? 'transparent' : theme.subtle;
     }
     if (primary) {
-      return theme.foreground;
+      return accent ? theme.accents[accent].strong : theme.foreground;
     }
     return pressed
       ? theme.border

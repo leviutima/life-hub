@@ -1,7 +1,13 @@
 import { StyleSheet, View } from 'react-native';
-import { useTheme } from './theme';
+import { useTheme, type Accent } from './theme';
 
-export function Meter({ label, percent }: { label: string; percent: number }) {
+interface Props {
+  label: string;
+  percent: number;
+  accent?: Accent;
+}
+
+export function Meter({ label, percent, accent }: Props) {
   const theme = useTheme();
   const value = Math.round(Math.min(100, Math.max(0, percent)));
   return (
@@ -15,7 +21,12 @@ export function Meter({ label, percent }: { label: string; percent: number }) {
       <View
         style={[
           styles.fill,
-          { width: `${value}%`, backgroundColor: theme.foreground },
+          {
+            width: `${value}%`,
+            backgroundColor: accent
+              ? theme.accents[accent].strong
+              : theme.foreground,
+          },
         ]}
       />
     </View>

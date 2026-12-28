@@ -1,15 +1,17 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { CheckIcon } from './icons';
-import { useTheme } from './theme';
+import { useTheme, type Accent } from './theme';
 
 interface Props {
   label: string;
   checked: boolean;
+  accent?: Accent;
   onPress: () => void;
 }
 
-export function Checkbox({ label, checked, onPress }: Props) {
+export function Checkbox({ label, checked, accent, onPress }: Props) {
   const theme = useTheme();
+  const filled = accent ? theme.accents[accent].strong : theme.foreground;
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -23,9 +25,9 @@ export function Checkbox({ label, checked, onPress }: Props) {
           style={[
             styles.box,
             {
-              borderColor: checked ? theme.foreground : theme.mutedForeground,
+              borderColor: checked ? filled : theme.mutedForeground,
               backgroundColor: checked
-                ? theme.foreground
+                ? filled
                 : pressed
                   ? theme.subtleHover
                   : 'transparent',

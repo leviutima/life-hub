@@ -4,7 +4,7 @@ import { areaName } from '@/entities/area';
 import { addGoal } from '@/entities/goal';
 import { addHabit, EVERY_DAY } from '@/entities/habit';
 import { addTask, describeRepeat, describeWeekdays } from '@/entities/task';
-import { dayOf, formatDay, useNow } from '@/shared/lib';
+import { dayOf, formatDay, useNow, type Day } from '@/shared/lib';
 import { parseEntry, type Entry, type EntryPart } from './parse-entry';
 
 export type EntryKind = 'task' | 'habit' | 'goal';
@@ -20,7 +20,7 @@ const NONE: ReadonlySet<EntryPart> = new Set();
 
 export function useQuickAdd(
   initialKind: EntryKind,
-  forToday: boolean,
+  defaultDay: Day | null,
   onDone: () => void,
 ) {
   const router = useRouter();
@@ -32,8 +32,8 @@ export function useQuickAdd(
   const today = dayOf(now);
   const parsed = parseEntry(text, now, ignored);
   const entry: Entry =
-    kind === 'task' && forToday && !parsed.day && !ignored.has('when')
-      ? { ...parsed, day: today }
+    kind === 'task' && defaultDay && !parsed.day && !ignored.has('when')
+      ? { ...parsed, day: defaultDay }
       : parsed;
 
   const submit = () => {

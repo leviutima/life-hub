@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import {
   LevelSummary,
   useImpulseEntries,
@@ -6,10 +5,10 @@ import {
   useLevel,
   waitingEntry,
 } from '@/entities/impulse';
-import { Button, Card } from '@/shared/ui';
+import { Card } from '@/shared/ui';
+import { UrgeButton } from './UrgeButton';
 
 export function UrgeCard() {
-  const router = useRouter();
   const level = useLevel();
   const waiting = waitingEntry(useImpulseEntries());
   const active = useImpulses().some(({ archived }) => !archived);
@@ -19,17 +18,7 @@ export function UrgeCard() {
   return (
     <Card>
       <LevelSummary level={level} />
-      {waiting ? (
-        <Button
-          onPress={() =>
-            router.push({ pathname: '/urge/[id]', params: { id: waiting.id } })
-          }
-        >
-          Contar como foi
-        </Button>
-      ) : (
-        <Button onPress={() => router.push('/urge')}>Estou com vontade</Button>
-      )}
+      <UrgeButton />
     </Card>
   );
 }

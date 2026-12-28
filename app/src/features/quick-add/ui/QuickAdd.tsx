@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { Pressable, StyleSheet, View, type TextInput } from 'react-native';
+import type { Day } from '@/shared/lib';
 import {
   Button,
   Chip,
@@ -20,11 +21,10 @@ const kinds: { value: EntryKind; label: string; example: string }[] = [
 
 interface Props {
   initialKind: EntryKind;
-  forToday: boolean;
-  bottom: number;
+  day?: Day | null;
 }
 
-export function QuickAdd({ initialKind, forToday, bottom }: Props) {
+export function QuickAdd({ initialKind, day = null }: Props) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -38,7 +38,6 @@ export function QuickAdd({ initialKind, forToday, bottom }: Props) {
         style={({ pressed }) => [
           styles.button,
           {
-            bottom,
             backgroundColor: theme.foreground,
             opacity: pressed ? 0.8 : 1,
           },
@@ -56,7 +55,7 @@ export function QuickAdd({ initialKind, forToday, bottom }: Props) {
           <QuickAddForm
             input={input}
             initialKind={initialKind}
-            forToday={forToday}
+            day={day}
             onDone={close}
           />
         )}
@@ -68,15 +67,15 @@ export function QuickAdd({ initialKind, forToday, bottom }: Props) {
 function QuickAddForm({
   input,
   initialKind,
-  forToday,
+  day,
   onDone,
 }: {
   input: RefObject<ComponentRef<typeof TextInput> | null>;
   initialKind: EntryKind;
-  forToday: boolean;
+  day: Day | null;
   onDone: () => void;
 }) {
-  const entry = useQuickAdd(initialKind, forToday, onDone);
+  const entry = useQuickAdd(initialKind, day, onDone);
   return (
     <>
       <Choice
@@ -122,8 +121,6 @@ const FOCUS_DELAY_MS = 60;
 
 const styles = StyleSheet.create({
   button: {
-    position: 'absolute',
-    right: 16,
     width: 60,
     height: 60,
     borderRadius: 18,

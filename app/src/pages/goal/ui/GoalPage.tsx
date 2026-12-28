@@ -69,7 +69,7 @@ function GoalForm({ goal }: { goal: Goal }) {
       </Card>
       <Card>
         <Text variant="value">{`${Math.floor(progress.percent)}%`}</Text>
-        <Meter label="Progresso" percent={progress.percent} />
+        <Meter label="Progresso" percent={progress.percent} accent="goal" />
         <Text tone="mutedForeground">{describeProgress(progress)}</Text>
         <Button
           variant={
@@ -90,7 +90,7 @@ function GoalForm({ goal }: { goal: Goal }) {
       <Card content="fields">
         <SwitchRow
           label="Meta em foco"
-          hint="Aparece na tela Hoje. Só uma por vez."
+          hint="Aparece primeiro no Início. Só uma por vez."
           value={goal.focusedAt !== null}
           onChange={(focused) => focus(goal, focused ? now() : null)}
         />
