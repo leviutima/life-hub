@@ -104,7 +104,7 @@ function HabitForm({ habit }: { habit: Habit }) {
         </Choice>
         <SwitchRow
           label="Pausado"
-          hint="Sai da tela Hoje e para de lembrar. O histórico fica."
+          hint="Sai do Início e para de lembrar. O histórico fica."
           value={habit.archived}
           onChange={(archived) => update({ archived })}
         />
