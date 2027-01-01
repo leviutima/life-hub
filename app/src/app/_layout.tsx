@@ -3,6 +3,7 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { conversation } from '@/entities/conversation';
 import { useUpdateChecks } from '@/features/app-update';
 import { useReminders } from '@/features/reminders';
 import { queryClient } from '@/shared/api';
@@ -31,6 +32,7 @@ export default function RootLayout() {
     }
     if (status === 'signed-out') {
       queryClient.clear();
+      conversation.reset();
     }
   }, [ready, broken, status]);
 

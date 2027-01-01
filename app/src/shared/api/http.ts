@@ -22,6 +22,10 @@ export class ApiError extends Error {
   }
 }
 
+export interface BinaryAnswer extends HttpAnswer {
+  bytes: Uint8Array;
+}
+
 export const REQUEST_TIMEOUT_MS = 10_000;
 
 export async function send(
@@ -30,11 +34,40 @@ export async function send(
   init: RequestInit,
   timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<HttpAnswer> {
+  return exchange(fetchFn, url, init, timeoutMs, async (response) => ({
+    status: response.status,
+    body: parseJson(await response.text()),
+  }));
+}
+
+export async function sendForBytes(
+  fetchFn: Fetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<BinaryAnswer> {
+  return exchange(fetchFn, url, init, timeoutMs, async (response) => ({
+    status: response.status,
+    body: response.ok ? null : parseJson(await response.text()),
+    bytes: response.ok
+      ? new Uint8Array(await response.arrayBuffer())
+      : new Uint8Array(),
+  }));
+}
+
+async function exchange<T>(
+  fetchFn: Fetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetchFn(url, { ...init, signal: controller.signal });
-    return { status: response.status, body: parseJson(await response.text()) };
+    return await read(
+      await fetchFn(url, { ...init, signal: controller.signal }),
+    );
   } catch {
     throw new UnreachableError();
   } finally {

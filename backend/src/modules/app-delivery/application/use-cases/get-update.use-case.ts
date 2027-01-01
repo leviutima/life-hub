@@ -95,6 +95,9 @@ export class GetUpdateUseCase {
             ...(expoConfig['extra'] as object | undefined),
             lifeHubUrl: publicUrl,
             issuer: this.config.get('LIFEHUB_ISSUER', { infer: true }),
+            assistantUrl: this.config.get('LIFEHUB_ASSISTANT_URL', {
+              infer: true,
+            }),
           },
         },
       },

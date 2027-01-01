@@ -14,7 +14,8 @@ import { MeasurementRepository } from '../../../server/domain/repositories/measu
 import { type Book, BOOK_KINDS, bookOf } from '../../domain/book.js';
 import { showDay, showWhatIsLeft } from '../../domain/day-skills.js';
 import { RequestUnfinishedError } from '../../domain/errors.js';
-import { showGoals } from '../../domain/goal-skills.js';
+import { changeGoal, showGoals } from '../../domain/goal-skills.js';
+import { createHabit } from '../../domain/habit-skills.js';
 import {
   showApplication,
   showBackup,
@@ -30,7 +31,9 @@ import {
   checkHabit,
   completeTask,
   createTask,
+  editTask,
   postponeTasks,
+  removeTask,
 } from '../../domain/task-skills.js';
 import { write } from '../record-writer.js';
 import {
@@ -102,6 +105,16 @@ export class RunSkillUseCase {
         return withBook((book) => completeTask(book, call, now));
       case 'task.postpone':
         return withBook((book) => postponeTasks(book, call));
+      case 'task.edit':
+        return withBook((book) => editTask(book, call));
+      case 'task.remove':
+        return withBook((book) => removeTask(book, call));
+      case 'habit.create':
+        return withBook((book) => createHabit(book, call, now));
+      case 'goal.add':
+        return withBook((book) => changeGoal(book, call, 'add'));
+      case 'goal.set':
+        return withBook((book) => changeGoal(book, call, 'set'));
       case 'habit.check':
         return withBook((book) => checkHabit(book, call, now));
       case 'goal.show':

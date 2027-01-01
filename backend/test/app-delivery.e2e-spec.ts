@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -5,6 +6,7 @@ import { join } from 'node:path';
 import { TestApp } from './support/test-app.js';
 
 const PUBLIC_URL = 'https://hub.example:8444';
+const ASSISTANT_URL = 'https://hub.example:8445';
 const BUNDLE = 'the code of the app';
 const ICON = 'an icon';
 const APK = 'an apk';
@@ -80,6 +82,7 @@ describe('App delivery', () => {
     vi.stubEnv('LIFEHUB_UPDATE_KEY_FILE', join(directory, 'key.pem'));
     vi.stubEnv('LIFEHUB_RELEASES_DIR', join(directory, 'releases'));
     hub = await TestApp.start();
+    hub.app.get(ConfigService).set('LIFEHUB_ASSISTANT_URL', ASSISTANT_URL);
   });
 
   afterAll(async () => {
@@ -136,6 +139,7 @@ describe('App delivery', () => {
             router: {},
             lifeHubUrl: PUBLIC_URL,
             issuer: process.env['LIFEHUB_ISSUER'],
+            assistantUrl: ASSISTANT_URL,
           },
         },
       },

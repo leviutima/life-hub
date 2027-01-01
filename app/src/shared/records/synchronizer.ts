@@ -47,6 +47,11 @@ export class Synchronizer {
     return this.running;
   }
 
+  async refresh(): Promise<void> {
+    await this.running;
+    await this.sync();
+  }
+
   forget(): void {
     this.publish(IDLE);
   }
