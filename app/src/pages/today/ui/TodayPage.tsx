@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { byDeadline, focusedGoal, GoalRow, useGoals } from '@/entities/goal';
-import { HabitRow, useHabitChecks, useHabits } from '@/entities/habit';
 import { TaskRow, useTasks } from '@/entities/task';
 import { UpdateNotice } from '@/features/app-update';
 import { CloseDayCard } from '@/features/close-day';
@@ -16,31 +15,22 @@ import {
   useToday,
   type Day,
 } from '@/shared/lib';
-import {
-  GoalIcon,
-  HabitIcon,
-  Screen,
-  Section,
-  TasksIcon,
-  Text,
-} from '@/shared/ui';
-import { habitsOn, tasksOn, weekAround } from '../model/day-plan';
+import { GoalIcon, Screen, Section, TasksIcon, Text } from '@/shared/ui';
+import { tasksOn, weekAround } from '../model/day-plan';
 import { ImpulsesCard } from './ImpulsesCard';
+import { RoutineCard } from './RoutineCard';
 import { WeekStrip } from './WeekStrip';
 
 export function TodayPage() {
   const router = useRouter();
   const today = useToday();
   const tasks = useTasks();
-  const habits = useHabits();
-  const checks = useHabitChecks();
   const goals = useGoals();
   const [chosen, setChosen] = useState<Day | null>(null);
 
   const week = weekAround(today, tasks);
   const day = week.some((other) => other.day === chosen) ? chosen! : today;
   const dayTasks = tasksOn(tasks, day, today);
-  const dayHabits = habitsOn(habits, day);
   const focused = focusedGoal(goals);
   const openGoals = goals
     .filter(({ doneAt }) => !doneAt)
@@ -87,29 +77,7 @@ export function TodayPage() {
           </Text>
         )}
       </Section>
-      {habits.length > 0 && (
-        <Section
-          title="Hábitos"
-          badge={{ icon: HabitIcon, accent: 'habit' }}
-          action={{ label: 'Ver todos', onPress: () => router.push('/habits') }}
-        >
-          {dayHabits.map((habit) => (
-            <HabitRow
-              key={habit.id}
-              habit={habit}
-              checks={checks}
-              today={today}
-              day={day}
-              showStreak={false}
-            />
-          ))}
-          {dayHabits.length === 0 && (
-            <Text tone="mutedForeground" style={styles.empty}>
-              Dia de folga.
-            </Text>
-          )}
-        </Section>
-      )}
+      <RoutineCard day={day} today={today} />
       {goals.length > 0 && (
         <Section
           title="Metas"

@@ -19,36 +19,25 @@ interface Props {
   habit: Habit;
   checks: readonly HabitCheck[];
   today: Day;
-  day?: Day;
-  showStreak?: boolean;
 }
 
-export function HabitRow({
-  habit,
-  checks,
-  today,
-  day = today,
-  showStreak = true,
-}: Props) {
+export function HabitRow({ habit, checks, today }: Props) {
   const router = useRouter();
   const checked = checkedDays(checks, habit.id);
-  const daysOff = new Set(useDaysOff().map((off) => off.day));
+  const daysOff = new Set(useDaysOff().map(({ day }) => day));
   const details = habit.archived
     ? 'Pausado'
-    : [
-        habit.time,
-        showStreak && describeStreak(streakOf(habit, checked, daysOff, today)),
-      ]
+    : [habit.time, describeStreak(streakOf(habit, checked, daysOff, today))]
         .filter(Boolean)
         .join(' · ');
   return (
     <View style={styles.row}>
-      {day <= today && (isDue(habit, day) || checked.has(day)) ? (
+      {isDue(habit, today) || checked.has(today) ? (
         <Checkbox
           label={habit.title}
-          checked={checked.has(day)}
+          checked={checked.has(today)}
           accent="habit"
-          onPress={() => toggleHabit(habit.id, day)}
+          onPress={() => toggleHabit(habit.id, today)}
         />
       ) : (
         <View style={styles.gap} />
