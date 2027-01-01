@@ -74,6 +74,18 @@ describe('toEvents', () => {
     ]);
   });
 
+  it('tells how a book is going, without its file', () => {
+    const file = { size: 1, hash: 'secret-hash', cover: true };
+    const data = { ...record({}).data, author: 'Ana', status: 'done', file };
+    const done = { ...data, doneAt: '2026-12-28T09:30:00.000Z' };
+    const events = toEvents(record({ kind: 'book', data: done }), now);
+    expect(events.map(({ type }) => type)).toContain('book.completed');
+    expect(JSON.stringify(events)).not.toContain('secret-hash');
+    expect(
+      types({ kind: 'book_progress', data: { bookId: 'b1', percent: 40 } }),
+    ).toEqual(['book.progressed']);
+  });
+
   it('never dates something in the future', () => {
     const [event] = toEvents(
       record({ data: null, editedAt: new Date('2027-01-01T00:00:00Z') }),

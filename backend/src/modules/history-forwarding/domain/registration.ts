@@ -21,6 +21,12 @@ export const EVENT_TITLES = {
   'goal.changed': 'Meta alterada',
   'goal.completed': 'Meta concluída',
   'goal.deleted': 'Meta apagada',
+  'book.created': 'Livro adicionado',
+  'book.changed': 'Livro alterado',
+  'book.completed': 'Livro terminado',
+  'book.deleted': 'Livro apagado',
+  'book.progressed': 'Leitura avançou',
+  'book.progress_cleared': 'Progresso de leitura apagado',
 } as const;
 
 export type HistoryEventType = keyof typeof EVENT_TITLES;
