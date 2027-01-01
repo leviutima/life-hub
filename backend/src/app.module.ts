@@ -7,6 +7,7 @@ import { BooksModule } from './modules/books/books.module.js';
 import { ComputerModule } from './modules/computer/computer.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { HistoryForwardingModule } from './modules/history-forwarding/history-forwarding.module.js';
+import { ReaderModule } from './modules/reader/reader.module.js';
 import { RecordsModule } from './modules/records/records.module.js';
 import { ServerModule } from './modules/server/server.module.js';
 import { AuthModule } from './shared/infrastructure/auth/auth.module.js';
@@ -34,6 +35,7 @@ import { AccessGuard } from './shared/presentation/guards/access.guard.js';
     HistoryForwardingModule,
     AssistantSkillsModule,
     BooksModule,
+    ReaderModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AccessGuard },
