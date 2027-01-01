@@ -22,9 +22,31 @@ const SUBJECTS = {
 
 type Subject = keyof typeof SUBJECTS;
 
+const MARKS = {
+  [RecordKind.HABIT_CHECK]: {
+    set: 'habit.checked',
+    cleared: 'habit.unchecked',
+    fields: ['habitId', 'day'],
+  },
+  [RecordKind.HABIT_SKIP]: {
+    set: 'habit.skipped',
+    cleared: 'habit.unskipped',
+    fields: ['habitId', 'day', 'reason'],
+  },
+  [RecordKind.DAY_OFF]: {
+    set: 'day_off.marked',
+    cleared: 'day_off.unmarked',
+    fields: ['day'],
+  },
+} as const;
+
+type Mark = keyof typeof MARKS;
+
+const isMark = (kind: string): kind is Mark => kind in MARKS;
+
 export const FORWARDED_KINDS: readonly string[] = [
   ...Object.keys(SUBJECTS),
-  RecordKind.HABIT_CHECK,
+  ...Object.keys(MARKS),
 ];
 
 export function toEvents(
@@ -48,15 +70,17 @@ export function toEvents(
     };
   };
 
-  if (kind === RecordKind.HABIT_CHECK) {
+  if (isMark(kind)) {
+    const { set, cleared, fields } = MARKS[kind];
     return data
       ? [
-          event('habit.checked', editedAt, {
-            habitId: data.habitId,
-            day: data.day,
-          }),
+          event(
+            set,
+            editedAt,
+            Object.fromEntries(fields.map((field) => [field, data[field]])),
+          ),
         ]
-      : [event('habit.unchecked', editedAt)];
+      : [event(cleared, editedAt)];
   }
 
   const { name, fields } = SUBJECTS[kind as Subject];

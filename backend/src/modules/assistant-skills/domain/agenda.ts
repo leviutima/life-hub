@@ -22,10 +22,13 @@ export function doneOn(
 }
 
 export function habitsOn(
-  { habits }: Book,
+  { habits, daysOff }: Book,
   day: Day,
   timeZone: string,
 ): Habit[] {
+  if (daysOff.some((off) => off.day === day)) {
+    return [];
+  }
   return habits.filter(
     ({ archived, weekdays, createdAt }) =>
       !archived &&
@@ -36,6 +39,17 @@ export function habitsOn(
 
 export function isChecked({ checks }: Book, habitId: string, day: Day) {
   return checks.some((check) => check.habitId === habitId && check.day === day);
+}
+
+export function isSkipped(book: Book, habitId: string, day: Day) {
+  return (
+    !isChecked(book, habitId, day) &&
+    book.skips.some((skip) => skip.habitId === habitId && skip.day === day)
+  );
+}
+
+export function isPending(book: Book, habitId: string, day: Day) {
+  return !isChecked(book, habitId, day) && !isSkipped(book, habitId, day);
 }
 
 function byMoment(a: Task, b: Task): number {
