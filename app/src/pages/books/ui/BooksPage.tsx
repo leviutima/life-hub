@@ -10,9 +10,18 @@ import {
 } from '@/entities/book';
 import { AddBook } from '@/features/add-book';
 import { SyncNotice } from '@/features/sync-status';
-import { Card, Screen, Section, SectionHeader, Text } from '@/shared/ui';
+import {
+  Card,
+  MenuRow,
+  ReaderIcon,
+  Screen,
+  Section,
+  SectionHeader,
+  Text,
+} from '@/shared/ui';
 
 export function BooksPage() {
+  const router = useRouter();
   const books = useBooks();
   const { reading, queue, done } = shelvesOf(books, useBookProgress());
   return (
@@ -50,6 +59,14 @@ export function BooksPage() {
           </View>
         </>
       )}
+      <Card content="rows">
+        <MenuRow
+          icon={ReaderIcon}
+          title="Leitor"
+          detail="Livros e progresso no seu e-reader"
+          onPress={() => router.push('/reader')}
+        />
+      </Card>
     </Screen>
   );
 }
