@@ -27,4 +27,11 @@ export {
   type HabitSkip,
   type SkipReason,
 } from './model/habit';
+export {
+  blocksOf,
+  isDayOff,
+  momentOfRoutine,
+  routineOf,
+  type RoutineItem,
+} from './model/routine';
 export { HabitRow } from './ui/HabitRow';
