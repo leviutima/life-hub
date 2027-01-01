@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { AppDeliveryModule } from './modules/app-delivery/app-delivery.module.js';
 import { AssistantSkillsModule } from './modules/assistant-skills/assistant-skills.module.js';
+import { BooksModule } from './modules/books/books.module.js';
 import { ComputerModule } from './modules/computer/computer.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { HistoryForwardingModule } from './modules/history-forwarding/history-forwarding.module.js';
@@ -32,6 +33,7 @@ import { AccessGuard } from './shared/presentation/guards/access.guard.js';
     ServerModule,
     HistoryForwardingModule,
     AssistantSkillsModule,
+    BooksModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AccessGuard },
