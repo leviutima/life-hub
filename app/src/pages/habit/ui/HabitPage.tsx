@@ -6,6 +6,7 @@ import {
   removeHabit,
   streakOf,
   toggleHabit,
+  useDaysOff,
   useHabit,
   useHabitChecks,
   type Habit,
@@ -47,7 +48,8 @@ function HabitForm({ habit }: { habit: Habit }) {
   const router = useRouter();
   const today = useToday();
   const checked = checkedDays(useHabitChecks(), habit.id);
-  const history = lastDays(habit, checked, today, HISTORY_DAYS);
+  const daysOff = new Set(useDaysOff().map(({ day }) => day));
+  const history = lastDays(habit, checked, daysOff, today, HISTORY_DAYS);
   const done = history.filter(({ state }) => state === 'done').length;
   const update = (changes: Partial<Habit>) => habits.update(habit.id, changes);
   return (
@@ -66,7 +68,7 @@ function HabitForm({ habit }: { habit: Habit }) {
       </Card>
       <Card>
         <Row label="Sequência atual">
-          {String(streakOf(habit, checked, today))}
+          {String(streakOf(habit, checked, daysOff, today))}
         </Row>
         <Row label={`Feito nos últimos ${HISTORY_DAYS} dias`}>
           {String(done)}

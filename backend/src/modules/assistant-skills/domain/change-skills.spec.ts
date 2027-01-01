@@ -40,6 +40,8 @@ const book = (changes: Partial<Book> = {}): Book => ({
   tasks: [],
   habits: [],
   checks: [],
+  skips: [],
+  daysOff: [],
   goals: [],
   ...changes,
 });

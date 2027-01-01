@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Day } from '@/shared/lib';
 import { Checkbox, Text, useTheme } from '@/shared/ui';
-import { toggleHabit } from '../api/habits';
+import { toggleHabit, useDaysOff } from '../api/habits';
 import {
   checkedDays,
   isDue,
@@ -19,35 +19,25 @@ interface Props {
   habit: Habit;
   checks: readonly HabitCheck[];
   today: Day;
-  day?: Day;
-  showStreak?: boolean;
 }
 
-export function HabitRow({
-  habit,
-  checks,
-  today,
-  day = today,
-  showStreak = true,
-}: Props) {
+export function HabitRow({ habit, checks, today }: Props) {
   const router = useRouter();
   const checked = checkedDays(checks, habit.id);
+  const daysOff = new Set(useDaysOff().map(({ day }) => day));
   const details = habit.archived
     ? 'Pausado'
-    : [
-        habit.time,
-        showStreak && describeStreak(streakOf(habit, checked, today)),
-      ]
+    : [habit.time, describeStreak(streakOf(habit, checked, daysOff, today))]
         .filter(Boolean)
         .join(' · ');
   return (
     <View style={styles.row}>
-      {day <= today && (isDue(habit, day) || checked.has(day)) ? (
+      {isDue(habit, today) || checked.has(today) ? (
         <Checkbox
           label={habit.title}
-          checked={checked.has(day)}
+          checked={checked.has(today)}
           accent="habit"
-          onPress={() => toggleHabit(habit.id, day)}
+          onPress={() => toggleHabit(habit.id, today)}
         />
       ) : (
         <View style={styles.gap} />
@@ -68,7 +58,7 @@ export function HabitRow({
             </Text>
           )}
         </View>
-        <Dots days={lastDays(habit, checked, today, VISIBLE_DAYS)} />
+        <Dots days={lastDays(habit, checked, daysOff, today, VISIBLE_DAYS)} />
       </Pressable>
     </View>
   );

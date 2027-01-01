@@ -9,6 +9,7 @@ import {
 } from './habit';
 
 const TODAY = '2026-12-26';
+const NONE = new Set<string>();
 const habit = (changes: Partial<Habit> = {}): Habit => ({
   id: 'h',
   title: 'Ler',
@@ -27,16 +28,24 @@ it('is due only on its days and while active', () => {
 
 it('counts the streak without charging for today yet', () => {
   const until = new Set(['2026-12-25', '2026-12-24', '2026-12-22']);
-  expect(streakOf(habit(), until, TODAY)).toBe(2);
-  expect(streakOf(habit(), new Set([...until, TODAY]), TODAY)).toBe(3);
-  expect(streakOf(habit(), new Set(), TODAY)).toBe(0);
+  expect(streakOf(habit(), until, NONE, TODAY)).toBe(2);
+  expect(streakOf(habit(), new Set([...until, TODAY]), NONE, TODAY)).toBe(3);
+  expect(streakOf(habit(), new Set(), NONE, TODAY)).toBe(0);
 });
 
-it('does not break the streak on days off', () => {
+it('does not break the streak on other weekdays', () => {
   const mondays = habit({ weekdays: [1] });
-  expect(streakOf(mondays, new Set(['2026-12-21', '2026-12-14']), TODAY)).toBe(
-    2,
-  );
+  const checked = new Set(['2026-12-21', '2026-12-14']);
+  expect(streakOf(mondays, checked, NONE, TODAY)).toBe(2);
+});
+
+it('does not break the streak or blame on a day off', () => {
+  const checked = new Set(['2026-12-25', '2026-12-23']);
+  const daysOff = new Set(['2026-12-24']);
+  expect(streakOf(habit(), checked, daysOff, TODAY)).toBe(2);
+  expect(
+    lastDays(habit(), checked, daysOff, TODAY, 4).map(({ state }) => state),
+  ).toEqual(['done', 'off', 'done', 'open']);
 });
 
 it('shows the last days, without blaming the days before it existed', () => {
@@ -48,7 +57,7 @@ it('shows the last days, without blaming the days before it existed', () => {
     ],
     'h',
   );
-  expect(lastDays(recent, checked, TODAY, 4).map(({ state }) => state)).toEqual(
-    ['off', 'missed', 'done', 'open'],
-  );
+  expect(
+    lastDays(recent, checked, NONE, TODAY, 4).map(({ state }) => state),
+  ).toEqual(['off', 'missed', 'done', 'open']);
 });

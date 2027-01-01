@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
-import type { Habit } from '@/entities/habit/model/habit';
 import type { Task } from '@/entities/task/model/task';
-import { habitsOn, tasksOn, weekAround } from './day-plan';
+import { tasksOn, weekAround } from './day-plan';
 
 const MONDAY = '2026-12-28';
 const TUESDAY = '2026-12-29';
@@ -15,15 +14,6 @@ const task = (id: string, day: string | null, doneAt: string | null = null) =>
     doneAt,
     createdAt: '2026-12-01T15:00:00.000Z',
   }) as Task;
-
-const habit = (id: string, weekdays: number[], createdAt: string): Habit => ({
-  id,
-  title: id,
-  weekdays,
-  time: null,
-  archived: false,
-  createdAt,
-});
 
 const tasks = [
   task('late', '2026-12-27'),
@@ -68,13 +58,4 @@ it('shows only what belongs to another day', () => {
   expect(tasksOn(tasks, '2026-12-27', MONDAY).map(({ id }) => id)).toEqual([
     'late',
   ]);
-});
-
-it('leaves out habits of other weekdays or not created yet', () => {
-  const habits = [
-    habit('monday', [1], '2026-12-01T15:00:00.000Z'),
-    habit('tuesday', [2], '2026-12-01T15:00:00.000Z'),
-    habit('new', [1], '2026-12-29T15:00:00.000Z'),
-  ];
-  expect(habitsOn(habits, MONDAY).map(({ id }) => id)).toEqual(['monday']);
 });
