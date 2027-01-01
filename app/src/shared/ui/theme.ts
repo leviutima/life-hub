@@ -1,6 +1,6 @@
 import { useColorScheme } from 'react-native';
 
-export type Accent = 'task' | 'habit' | 'goal' | 'impulse';
+export type Accent = 'task' | 'habit' | 'goal' | 'impulse' | 'book';
 
 export interface Theme {
   background: string;
@@ -32,6 +32,7 @@ const light: Theme = {
     habit: { strong: '#1c7a4f', soft: '#def3e8' },
     goal: { strong: '#a15400', soft: '#fcebd3' },
     impulse: { strong: '#7a3fb5', soft: '#f0e5fa' },
+    book: { strong: '#a33b52', soft: '#fbe4e9' },
   },
 };
 
@@ -50,6 +51,7 @@ const dark: Theme = {
     habit: { strong: '#74cc9f', soft: '#1f3d2f' },
     goal: { strong: '#eeaa5c', soft: '#45331d' },
     impulse: { strong: '#c49df0', soft: '#3a2a4f' },
+    book: { strong: '#f09bae', soft: '#4a2630' },
   },
 };
 

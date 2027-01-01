@@ -2,16 +2,22 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { formatPercent } from '@/shared/lib';
 import { Meter, Text } from '@/shared/ui';
-import { progressOf, type Goal, type LinkedTask } from '../model/goal';
+import {
+  progressOf,
+  type CountedBook,
+  type Goal,
+  type LinkedTask,
+} from '../model/goal';
 
 interface Props {
   goal: Goal;
   tasks: readonly LinkedTask[];
+  books: readonly CountedBook[];
 }
 
-export function GoalRow({ goal, tasks }: Props) {
+export function GoalRow({ goal, tasks, books }: Props) {
   const router = useRouter();
-  const { percent } = progressOf(goal, tasks);
+  const { percent } = progressOf(goal, tasks, books);
   return (
     <Pressable
       accessibilityRole="button"

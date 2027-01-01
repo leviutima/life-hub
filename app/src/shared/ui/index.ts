@@ -9,6 +9,7 @@ export { ConnectionAlert } from './ConnectionAlert';
 export { Dialog } from './Dialog';
 export { DraftInput } from './DraftInput';
 export { Field } from './Field';
+export { FloatingButton } from './FloatingButton';
 export { IconButton } from './IconButton';
 export * from './icons';
 export { Input, PasswordInput } from './Input';
