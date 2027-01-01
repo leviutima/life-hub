@@ -80,6 +80,8 @@ export default function RootLayout() {
           <Stack.Screen name="server" />
           <Stack.Screen name="tasks" />
           <Stack.Screen name="goals" />
+          <Stack.Screen name="books" />
+          <Stack.Screen name="book/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signed-out'}>
           <Stack.Screen name="sign-in" />
