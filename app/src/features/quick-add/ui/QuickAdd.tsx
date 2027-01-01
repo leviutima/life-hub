@@ -1,15 +1,14 @@
 import { useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { Pressable, StyleSheet, View, type TextInput } from 'react-native';
+import { StyleSheet, View, type TextInput } from 'react-native';
 import type { Day } from '@/shared/lib';
 import {
   Button,
   Chip,
   Choice,
+  FloatingButton,
   Input,
-  PlusIcon,
   Sheet,
   Text,
-  useTheme,
 } from '@/shared/ui';
 import { useQuickAdd, type EntryKind } from '../model/use-quick-add';
 
@@ -25,26 +24,12 @@ interface Props {
 }
 
 export function QuickAdd({ initialKind, day = null }: Props) {
-  const theme = useTheme();
   const [open, setOpen] = useState(false);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const close = () => setOpen(false);
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Adicionar"
-        onPress={() => setOpen(true)}
-        style={({ pressed }) => [
-          styles.button,
-          {
-            backgroundColor: theme.foreground,
-            opacity: pressed ? 0.8 : 1,
-          },
-        ]}
-      >
-        <PlusIcon color={theme.background} size={26} />
-      </Pressable>
+      <FloatingButton label="Adicionar" onPress={() => setOpen(true)} />
       <Sheet
         open={open}
         label="Adicionar"
@@ -120,14 +105,6 @@ function QuickAddForm({
 const FOCUS_DELAY_MS = 60;
 
 const styles = StyleSheet.create({
-  button: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-  },
   notes: {
     minHeight: 40,
     flexDirection: 'row',

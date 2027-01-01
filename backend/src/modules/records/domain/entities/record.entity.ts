@@ -5,6 +5,8 @@ export const RecordKind = {
   HABIT_SKIP: 'habit_skip',
   DAY_OFF: 'day_off',
   GOAL: 'goal',
+  BOOK: 'book',
+  BOOK_PROGRESS: 'book_progress',
   IMPULSE: 'impulse',
   IMPULSE_ENTRY: 'impulse_entry',
   IMPULSE_DAY: 'impulse_day',

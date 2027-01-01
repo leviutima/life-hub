@@ -62,11 +62,35 @@ export const goalDataSchema = z.object({
       target: z.number().positive().max(1e12),
       unit: z.string().max(40),
       countTasks: z.boolean(),
+      countBooks: z.boolean().default(false),
     }),
   ]),
   focusedAt: moment.nullable(),
   doneAt: moment.nullable(),
   createdAt: moment,
+});
+
+export const bookDataSchema = z.object({
+  title,
+  author: z.string().max(200),
+  status: z.enum(['queue', 'reading', 'done']),
+  pages: z.number().int().min(1).max(100_000).nullable(),
+  startedAt: moment.nullable(),
+  doneAt: moment.nullable(),
+  file: z
+    .object({
+      size: z.number().int().positive(),
+      hash: z.string().regex(/^[0-9a-f]{64}$/),
+      cover: z.boolean(),
+    })
+    .nullable(),
+  createdAt: moment,
+});
+
+export const bookProgressDataSchema = z.object({
+  bookId: reference,
+  percent: z.number().min(0).max(100),
+  at: moment,
 });
 
 export const impulseDataSchema = z.object({
@@ -105,6 +129,8 @@ export const recordDataSchemas: Record<RecordKind, z.ZodType> = {
   [RecordKind.HABIT_SKIP]: habitSkipDataSchema,
   [RecordKind.DAY_OFF]: dayOffDataSchema,
   [RecordKind.GOAL]: goalDataSchema,
+  [RecordKind.BOOK]: bookDataSchema,
+  [RecordKind.BOOK_PROGRESS]: bookProgressDataSchema,
   [RecordKind.IMPULSE]: impulseDataSchema,
   [RecordKind.IMPULSE_ENTRY]: impulseEntryDataSchema,
   [RecordKind.IMPULSE_DAY]: impulseDayDataSchema,

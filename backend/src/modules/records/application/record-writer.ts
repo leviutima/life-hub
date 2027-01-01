@@ -1,9 +1,9 @@
 import {
   keyOf,
+  type RecordChange,
   type StoredRecord,
-} from '../../records/domain/entities/record.entity.js';
-import type { OwnedRecords } from '../../records/domain/repositories/record.repository.js';
-import type { RecordWrite } from '../domain/skill.js';
+} from '../domain/entities/record.entity.js';
+import type { OwnedRecords } from '../domain/repositories/record.repository.js';
 
 export interface Written {
   before: StoredRecord | undefined;
@@ -12,7 +12,7 @@ export interface Written {
 
 export async function write(
   records: OwnedRecords,
-  writes: readonly RecordWrite[],
+  writes: readonly Omit<RecordChange, 'editedAt'>[],
   now: Date,
 ): Promise<Written[]> {
   const stored = new Map(

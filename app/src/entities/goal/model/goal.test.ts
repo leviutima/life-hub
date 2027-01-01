@@ -26,13 +26,13 @@ it('advances with the tasks linked to it', () => {
     task('g', false, true),
     task('other', true),
   ];
-  expect(progressOf(goal('g'), tasks)).toEqual({
+  expect(progressOf(goal('g'), tasks, [])).toEqual({
     done: 1,
     total: 2,
     unit: 'tarefas',
     percent: 50,
   });
-  expect(progressOf(goal('empty'), tasks).percent).toBe(0);
+  expect(progressOf(goal('empty'), tasks, []).percent).toBe(0);
 });
 
 it('measures by a number, adding the tasks only when asked', () => {
@@ -44,14 +44,36 @@ it('measures by a number, adding the tasks only when asked', () => {
         target: 12,
         unit: 'livros',
         countTasks,
+        countBooks: false,
       },
     });
   const tasks = [task('g', true), task('g', true), task('g', true)];
-  expect(progressOf(measured(false), tasks).done).toBe(10);
-  expect(progressOf(measured(true), tasks)).toMatchObject({
+  expect(progressOf(measured(false), tasks, []).done).toBe(10);
+  expect(progressOf(measured(true), tasks, [])).toMatchObject({
     done: 13,
     percent: 100,
   });
+});
+
+it('adds the books finished since it was created, when asked', () => {
+  const books = [
+    { doneAt: '2026-11-30T15:00:00.000Z' },
+    { doneAt: '2026-12-20T15:00:00.000Z' },
+    { doneAt: null },
+  ];
+  const reading = (countBooks: boolean) =>
+    goal('g', {
+      measure: {
+        kind: 'number',
+        current: 2,
+        target: 12,
+        unit: 'livros',
+        countTasks: false,
+        countBooks,
+      },
+    });
+  expect(progressOf(reading(true), [], books).done).toBe(3);
+  expect(progressOf(reading(false), [], books).done).toBe(2);
 });
 
 it('focuses on the last goal chosen that is still open', () => {

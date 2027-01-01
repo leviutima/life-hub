@@ -18,6 +18,10 @@ const SUBJECTS = {
     name: 'goal',
     fields: ['title', 'area', 'deadline', 'measure'],
   },
+  [RecordKind.BOOK]: {
+    name: 'book',
+    fields: ['title', 'author', 'status'],
+  },
 } as const;
 
 type Subject = keyof typeof SUBJECTS;
@@ -37,6 +41,11 @@ const MARKS = {
     set: 'day_off.marked',
     cleared: 'day_off.unmarked',
     fields: ['day'],
+  },
+  [RecordKind.BOOK_PROGRESS]: {
+    set: 'book.progressed',
+    cleared: 'book.progress_cleared',
+    fields: ['bookId', 'percent'],
   },
 } as const;
 

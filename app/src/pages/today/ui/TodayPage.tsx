@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
+import { useBooks } from '@/entities/book';
 import { byDeadline, focusedGoal, GoalRow, useGoals } from '@/entities/goal';
 import { TaskRow, useTasks } from '@/entities/task';
 import { UpdateNotice } from '@/features/app-update';
@@ -17,6 +18,7 @@ import {
 } from '@/shared/lib';
 import { GoalIcon, Screen, Section, TasksIcon, Text } from '@/shared/ui';
 import { tasksOn, weekAround } from '../model/day-plan';
+import { BooksCard } from './BooksCard';
 import { ImpulsesCard } from './ImpulsesCard';
 import { RoutineCard } from './RoutineCard';
 import { WeekStrip } from './WeekStrip';
@@ -26,6 +28,7 @@ export function TodayPage() {
   const today = useToday();
   const tasks = useTasks();
   const goals = useGoals();
+  const books = useBooks();
   const [chosen, setChosen] = useState<Day | null>(null);
 
   const week = weekAround(today, tasks);
@@ -85,7 +88,7 @@ export function TodayPage() {
           action={{ label: 'Ver todas', onPress: () => router.push('/goals') }}
         >
           {openGoals.map((goal) => (
-            <GoalRow key={goal.id} goal={goal} tasks={tasks} />
+            <GoalRow key={goal.id} goal={goal} tasks={tasks} books={books} />
           ))}
           {openGoals.length === 0 && (
             <Text tone="mutedForeground" style={styles.empty}>
@@ -94,6 +97,7 @@ export function TodayPage() {
           )}
         </Section>
       )}
+      <BooksCard />
       <ImpulsesCard />
     </Screen>
   );

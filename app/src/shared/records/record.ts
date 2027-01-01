@@ -7,6 +7,8 @@ export type RecordKind =
   | 'habit_skip'
   | 'day_off'
   | 'goal'
+  | 'book'
+  | 'book_progress'
   | 'impulse'
   | 'impulse_entry'
   | 'impulse_day'

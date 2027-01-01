@@ -45,6 +45,7 @@ const book = (changes: Partial<Book> = {}): Book => ({
   skips: [],
   daysOff: [],
   goals: [],
+  library: [],
   ...changes,
 });
 
@@ -275,6 +276,7 @@ describe('goal skills', () => {
       target: 12,
       unit: 'livros',
       countTasks: true,
+      countBooks: false,
     },
     focusedAt: null,
     doneAt: null,
@@ -294,6 +296,27 @@ describe('goal skills', () => {
       values: { andamento: '33%' },
       items: [{ detail: '33%: 4 de 12 livros' }],
     });
+  });
+
+  it('counts the books finished since the goal was created', () => {
+    const library = ['2026-11-30', '2026-12-10', '2026-12-20'].map((day) => ({
+      id: day,
+      title: day,
+      author: '',
+      status: 'done' as const,
+      pages: null,
+      startedAt: null,
+      doneAt: `${day}T12:00:00.000Z`,
+      file: null,
+      createdAt: '2026-11-01T12:00:00.000Z',
+    }));
+    const reading = goal('Ler');
+    reading.measure.countBooks = true;
+    const { items } = showGoals(
+      book({ goals: [reading], library }),
+      call({ titulo: 'ler' }),
+    ).result;
+    expect(items).toMatchObject([{ detail: '42%: 5 de 12 livros' }]);
   });
 
   it('lists them all when none was named', () => {
