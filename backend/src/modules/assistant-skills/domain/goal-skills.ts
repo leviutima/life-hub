@@ -1,5 +1,7 @@
+import { RecordKind } from '../../records/domain/entities/record.entity.js';
 import type { Book, Goal } from './book.js';
 import { findByName } from './matching.js';
+import { quantityIn } from './quantity.js';
 import type { SkillCall, SkillOutcome } from './skill.js';
 import { amount, percent } from './wording.js';
 
@@ -50,6 +52,83 @@ export function showGoals(book: Book, { values }: SkillCall): SkillOutcome {
     },
   };
 }
+
+export type GoalChange = 'add' | 'set';
+
+export function changeGoal(
+  book: Book,
+  { values }: SkillCall,
+  change: GoalChange,
+): SkillOutcome {
+  const { id, titulo: said = '', valor = '' } = values;
+  const open = book.goals.filter(({ doneAt }) => !doneAt);
+  const found = id
+    ? open.filter((goal) => goal.id === id)
+    : findByName(open, ({ title }) => title, said);
+  if (found.length === 0) {
+    return {
+      result: {
+        situation: 'meta_nao_encontrada',
+        values: { titulo: said },
+        notFound: true,
+      },
+    };
+  }
+  if (found.length > 1) {
+    return {
+      result: {
+        situation: 'varias_metas_parecidas',
+        values: { titulo: said },
+        choices: found.slice(0, MOST_CHOICES).map((goal) => ({
+          label: goal.title,
+          values: { id: goal.id, titulo: goal.title },
+        })),
+      },
+    };
+  }
+  const { id: goalId, ...data } = found[0]!;
+  const { measure, title } = data;
+  if (measure.kind === 'tasks') {
+    return {
+      result: { situation: 'meta_por_tarefas', values: { titulo: title } },
+    };
+  }
+  const quantity = quantityIn(valor);
+  if (quantity === null) {
+    return {
+      result: { situation: 'meta_sem_valor', values: { titulo: title } },
+    };
+  }
+  const { done } = progressOf(found[0]!, book);
+  const difference = change === 'add' ? quantity : quantity - done;
+  const current = Number((measure.current + difference).toFixed(6));
+  if (Math.abs(current) > LARGEST) {
+    return {
+      result: { situation: 'meta_sem_valor', values: { titulo: title } },
+    };
+  }
+  const after = Number((done + difference).toFixed(6));
+  return {
+    result: {
+      situation: after >= measure.target ? 'meta_batida' : 'meta_atualizada',
+      values: {
+        titulo: title,
+        atual: written(after),
+        total: `${written(measure.target)} ${measure.unit}`.trim(),
+      },
+    },
+    writes: [
+      {
+        kind: RecordKind.GOAL,
+        id: goalId,
+        data: { ...data, measure: { ...measure, current } },
+      },
+    ],
+  };
+}
+
+const MOST_CHOICES = 5;
+const LARGEST = 1e12;
 
 const written = (value: number) =>
   value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });

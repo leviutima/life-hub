@@ -30,7 +30,7 @@ describe('skills', () => {
     const situations = [
       ...code.matchAll(/situation: '(\w+)'/g),
       ...code.matchAll(
-        /'((?:tarefa|aplicacao|backup|ligando|desligando|reiniciando)s?_\w+)'/g,
+        /'((?:tarefa|habito|meta|aplicacao|backup|ligando|desligando|reiniciando)s?_\w+)'/g,
       ),
     ].map(([, name]) => name!);
     expect(situations.length).toBeGreaterThan(30);

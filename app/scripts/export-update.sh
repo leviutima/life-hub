@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 OUTPUT="${1:?usage: scripts/export-update.sh <output folder>}"
 
 export EXPO_NO_DOTENV=1
-unset EXPO_PUBLIC_LIFEHUB_URL EXPO_PUBLIC_GATEHOUSE_ISSUER
+unset EXPO_PUBLIC_LIFEHUB_URL EXPO_PUBLIC_GATEHOUSE_ISSUER EXPO_PUBLIC_ASSISTANT_URL
 
 npx expo export --platform android --output-dir "$OUTPUT"
 npx expo config --type public --json > "$OUTPUT/expo-config.json"

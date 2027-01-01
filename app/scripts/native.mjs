@@ -8,6 +8,7 @@ const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 process.env.EXPO_NO_DOTENV = '1';
 delete process.env.EXPO_PUBLIC_LIFEHUB_URL;
+delete process.env.EXPO_PUBLIC_ASSISTANT_URL;
 delete process.env.EXPO_PUBLIC_GATEHOUSE_ISSUER;
 
 const { version } = read(`${root}/app.json`).expo;

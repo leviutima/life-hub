@@ -4,6 +4,7 @@ import { z } from 'zod';
 const addressesSchema = z.object({
   lifeHubUrl: z.url(),
   issuer: z.url(),
+  assistantUrl: z.url().optional(),
 });
 
 export const config = {
