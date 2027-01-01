@@ -81,6 +81,7 @@ export default function RootLayout() {
           <Stack.Screen name="tasks" />
           <Stack.Screen name="goals" />
           <Stack.Screen name="books" />
+          <Stack.Screen name="reader" />
           <Stack.Screen name="book/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signed-out'}>
