@@ -13,6 +13,7 @@ export const goalSchema = z.object({
       target: z.number().positive().max(1e12),
       unit: z.string().max(40),
       countTasks: z.boolean(),
+      countBooks: z.boolean().default(false),
     }),
   ]),
   focusedAt: z.string().nullable(),
@@ -30,6 +31,10 @@ export interface LinkedTask {
   doneAt: string | null;
 }
 
+export interface CountedBook {
+  doneAt: string | null;
+}
+
 export interface GoalProgress {
   done: number;
   total: number;
@@ -40,6 +45,7 @@ export interface GoalProgress {
 export function progressOf(
   goal: Goal,
   tasks: readonly LinkedTask[],
+  books: readonly CountedBook[],
 ): GoalProgress {
   const linked = tasks.filter(({ goalId }) => goalId === goal.id);
   const completed = linked.filter(({ doneAt }) => doneAt).length;
@@ -48,8 +54,13 @@ export function progressOf(
     const total = linked.filter(({ repeat }) => !repeat).length;
     return progress(completed, total, total === 1 ? 'tarefa' : 'tarefas');
   }
+  const finished = books.filter(
+    ({ doneAt }) => doneAt && doneAt >= goal.createdAt,
+  ).length;
   return progress(
-    measure.current + (measure.countTasks ? completed : 0),
+    measure.current +
+      (measure.countTasks ? completed : 0) +
+      (measure.countBooks ? finished : 0),
     measure.target,
     measure.unit,
   );

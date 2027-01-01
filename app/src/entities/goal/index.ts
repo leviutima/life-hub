@@ -3,11 +3,12 @@ export {
   byDeadline,
   focusedGoal,
   progressOf,
+  type CountedBook,
   type Goal,
   type GoalData,
   type GoalProgress,
   type NumberMeasure,
 } from './model/goal';
-export { suggestMeasure } from './model/suggest-measure';
+export { mentionsBooks, suggestMeasure } from './model/suggest-measure';
 export { describeProgress, GoalCard } from './ui/GoalCard';
 export { GoalRow } from './ui/GoalRow';

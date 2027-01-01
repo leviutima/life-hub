@@ -133,14 +133,19 @@ const LARGEST = 1e12;
 const written = (value: number) =>
   value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
-function progressOf({ id, measure }: Goal, { tasks }: Book) {
-  const linked = tasks.filter(({ goalId }) => goalId === id);
+function progressOf({ id, measure, createdAt }: Goal, book: Book) {
+  const linked = book.tasks.filter(({ goalId }) => goalId === id);
   const completed = linked.filter(({ doneAt }) => doneAt).length;
+  const finished = book.library.filter(
+    ({ doneAt }) => doneAt && doneAt >= createdAt,
+  ).length;
   const [done, total, unit] =
     measure.kind === 'tasks'
       ? [completed, linked.filter(({ repeat }) => !repeat).length, 'tarefas']
       : [
-          measure.current + (measure.countTasks ? completed : 0),
+          measure.current +
+            (measure.countTasks ? completed : 0) +
+            (measure.countBooks ? finished : 0),
           measure.target,
           measure.unit,
         ];

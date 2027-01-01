@@ -30,7 +30,14 @@ const goal = (id: string, current: number, countTasks = false): Goal => ({
   notes: '',
   area: null,
   deadline: null,
-  measure: { kind: 'number', current, target: 3000, unit: 'reais', countTasks },
+  measure: {
+    kind: 'number',
+    current,
+    target: 3000,
+    unit: 'reais',
+    countTasks,
+    countBooks: false,
+  },
   focusedAt: null,
   doneAt: null,
   createdAt,
@@ -43,6 +50,7 @@ const book = (changes: Partial<Book> = {}): Book => ({
   skips: [],
   daysOff: [],
   goals: [],
+  library: [],
   ...changes,
 });
 

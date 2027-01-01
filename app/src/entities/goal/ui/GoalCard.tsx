@@ -10,6 +10,7 @@ import {
 import { Card, Meter, Text } from '@/shared/ui';
 import {
   progressOf,
+  type CountedBook,
   type Goal,
   type GoalProgress,
   type LinkedTask,
@@ -18,12 +19,13 @@ import {
 interface Props {
   goal: Goal;
   tasks: readonly LinkedTask[];
+  books: readonly CountedBook[];
   today: Day;
 }
 
-export function GoalCard({ goal, tasks, today }: Props) {
+export function GoalCard({ goal, tasks, books, today }: Props) {
   const router = useRouter();
-  const progress = progressOf(goal, tasks);
+  const progress = progressOf(goal, tasks, books);
   const details = [
     goal.doneAt
       ? 'Alcançada'

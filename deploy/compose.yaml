@@ -14,6 +14,7 @@ x-backend: &backend
     LIFEHUB_PUBLIC_URL: ${LIFEHUB_URL:?set LIFEHUB_URL in .env}
     LIFEHUB_UPDATE_KEY_FILE: /srv/app/update-key.pem
     LIFEHUB_RELEASES_DIR: /srv/app/releases
+    LIFEHUB_BOOKS_DIR: /srv/books
     LIFEHUB_SHUTDOWN_DRAIN_SECONDS: 5
     LIFEHUB_ASSISTANT_URL: ${LIFEHUB_ASSISTANT_URL:-}
     LIFEHUB_ASSISTANT_CLIENT_ID: life-hub-events
@@ -21,6 +22,7 @@ x-backend: &backend
     LIFEHUB_ASSISTANT_OWNER: ${LIFEHUB_ASSISTANT_OWNER:-}
   volumes:
     - ./app:/srv/app:ro
+    - ./books:/srv/books
   extra_hosts:
     - "${GATEHOUSE_HOST}:host-gateway"
   depends_on:

@@ -30,6 +30,16 @@ If the new copy does not become healthy, the old one keeps serving and the phone
   The key must be readable by the user with id 1000, the one inside the container. Without it the phone is told there is nothing new.
 - **Native part.** `app/scripts/publish-apk.sh` puts a signed APK in `app/releases` and the app offers to install it.
 
+## Books
+
+The files of the books are in `/opt/life-hub/books`. Create the folder before the first start, or Docker creates it as root and nothing can be saved:
+
+```sh
+install -d -m 700 -o 1000 -g 1000 /opt/life-hub/books
+```
+
+They are not in the backup of the database. Keep the original files somewhere else.
+
 ## Backup
 
 `backup.sh` runs as root every hour and keeps one encrypted copy per day in `/var/backups/life-hub`, the last 30. When `LIFEHUB_BACKUP_TO` is set it also sends each copy to that computer through Taildrop, waiting for it to be on. The phone gets one alert a day while a copy fails or stays unsent for more than 3 days.

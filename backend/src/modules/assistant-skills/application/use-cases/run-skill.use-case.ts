@@ -8,6 +8,7 @@ import {
   ComputerOfflineError,
 } from '../../../computer/domain/errors/power-command.errors.js';
 import { PowerAction } from '../../../computer/domain/power-action.js';
+import { write } from '../../../records/application/record-writer.js';
 import { RecordRepository } from '../../../records/domain/repositories/record.repository.js';
 import { GetServerUseCase } from '../../../server/application/use-cases/get-server.use-case.js';
 import { MeasurementRepository } from '../../../server/domain/repositories/measurement.repository.js';
@@ -35,7 +36,6 @@ import {
   postponeTasks,
   removeTask,
 } from '../../domain/task-skills.js';
-import { write } from '../record-writer.js';
 import {
   SkillRequestRepository,
   type UndoableChange,

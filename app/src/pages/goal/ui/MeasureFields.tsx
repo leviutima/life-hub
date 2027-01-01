@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import {
+  mentionsBooks,
   suggestMeasure,
   type GoalData,
   type NumberMeasure,
@@ -40,16 +41,18 @@ export function MeasureFields({ title, measure, onChange }: Props) {
         }}
       />
       {measure.kind === 'number' && (
-        <NumberFields measure={measure} onChange={onChange} />
+        <NumberFields title={title} measure={measure} onChange={onChange} />
       )}
     </>
   );
 }
 
 function NumberFields({
+  title,
   measure,
   onChange,
 }: {
+  title: string;
   measure: NumberMeasure;
   onChange: (measure: Measure) => void;
 }) {
@@ -109,6 +112,14 @@ function NumberFields({
         value={measure.countTasks}
         onChange={(countTasks) => change({ countTasks })}
       />
+      {(measure.countBooks || mentionsBooks(`${title} ${measure.unit}`)) && (
+        <SwitchRow
+          label="Contar os livros lidos"
+          hint="Cada livro terminado desde a criação da meta soma 1."
+          value={measure.countBooks}
+          onChange={(countBooks) => change({ countBooks })}
+        />
+      )}
     </>
   );
 }

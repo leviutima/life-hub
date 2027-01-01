@@ -12,6 +12,11 @@ export interface LifeHubOptions {
   tokens: TokenSource;
 }
 
+export type Transfer<T extends HttpAnswer> = (
+  url: string,
+  headers: Record<string, string>,
+) => Promise<T>;
+
 type Method = 'GET' | 'POST' | 'DELETE';
 
 export class LifeHub {
@@ -33,22 +38,32 @@ export class LifeHub {
     await this.request('DELETE', path);
   }
 
-  private async request(
+  transfer<T extends HttpAnswer>(
+    path: string,
+    attempt: Transfer<T>,
+  ): Promise<T> {
+    return this.authorized((token) =>
+      attempt(`${this.url}${path}`, { Authorization: `Bearer ${token}` }),
+    );
+  }
+
+  private request(
     method: Method,
     path: string,
     body?: unknown,
   ): Promise<HttpAnswer> {
+    return this.authorized((token) => this.attempt(method, path, token, body));
+  }
+
+  private async authorized<T extends HttpAnswer>(
+    attempt: (token: string) => Promise<T>,
+  ): Promise<T> {
     const { tokens } = this.options;
     const token = await tokens.accessToken();
-    let answer = await this.attempt(method, path, token, body);
+    let answer = await attempt(token);
     if (answer.status === 401) {
       tokens.discard(token);
-      answer = await this.attempt(
-        method,
-        path,
-        await tokens.accessToken(),
-        body,
-      );
+      answer = await attempt(await tokens.accessToken());
     }
     if (answer.status < 200 || answer.status > 299) {
       throw errorOf(answer);

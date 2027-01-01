@@ -49,6 +49,20 @@ describe('LifeHub', () => {
     expect(authorizationOf(fetch.mock.calls[1]![1])).toBe('Bearer new');
   });
 
+  it('sends a file with the same care for the token', async () => {
+    const { subject, discard } = lifeHub();
+    const attempt = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 401, body: null })
+      .mockResolvedValueOnce({ status: 204, body: null });
+    await subject.transfer('/books/1/file', attempt);
+    expect(discard).toHaveBeenCalledWith('old');
+    expect(attempt).toHaveBeenLastCalledWith(
+      'https://hub.example/books/1/file',
+      { Authorization: 'Bearer new' },
+    );
+  });
+
   it('gives up after the second refusal and keeps the reason of an error', async () => {
     const refused = lifeHub([401, null], [401, null]);
     await expect(refused.subject.delete('/x')).rejects.toMatchObject({

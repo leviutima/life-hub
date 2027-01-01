@@ -123,6 +123,14 @@ export function HouseIcon(props: IconProps) {
   );
 }
 
+export function BookIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M8 4C6.75 3 4.75 2.5 2 2.5v10c2.75 0 4.75.5 6 1.5 1.25-1 3.25-1.5 6-1.5v-10c-2.75 0-4.75.5-6 1.5zM8 4v10" />
+    </Icon>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <Icon {...props}>
