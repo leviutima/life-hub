@@ -83,7 +83,7 @@ export function errorOf({ status, body }: HttpAnswer): ApiError {
   return new ApiError(status, code);
 }
 
-function parseJson(text: string): unknown {
+export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
