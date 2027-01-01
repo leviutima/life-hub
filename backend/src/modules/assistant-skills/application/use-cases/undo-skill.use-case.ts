@@ -3,7 +3,7 @@ import { Clock } from '../../../../shared/application/time/clock.js';
 import { keyOf } from '../../../records/domain/entities/record.entity.js';
 import { RecordRepository } from '../../../records/domain/repositories/record.repository.js';
 import type { SkillResult } from '../../domain/skill.js';
-import { write } from '../record-writer.js';
+import { write } from '../../../records/application/record-writer.js';
 import { SkillRequestRepository } from '../skill-request.repository.js';
 
 @Injectable()
