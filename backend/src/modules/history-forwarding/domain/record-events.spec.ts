@@ -56,6 +56,24 @@ describe('toEvents', () => {
     ]);
   });
 
+  it('tells when a habit was skipped, and why', () => {
+    const data = { habitId: 'h1', day: '2026-12-28', reason: 'tired' };
+    const [event] = toEvents(record({ kind: 'habit_skip', data }), now);
+    expect(event).toMatchObject({ type: 'habit.skipped', data });
+    expect(types({ kind: 'habit_skip', data: null })).toEqual([
+      'habit.unskipped',
+    ]);
+  });
+
+  it('tells when a day off was marked and unmarked', () => {
+    const data = { day: '2026-12-28' };
+    const [event] = toEvents(record({ kind: 'day_off', data }), now);
+    expect(event).toMatchObject({ type: 'day_off.marked', data });
+    expect(types({ kind: 'day_off', data: null })).toEqual([
+      'day_off.unmarked',
+    ]);
+  });
+
   it('never dates something in the future', () => {
     const [event] = toEvents(
       record({ data: null, editedAt: new Date('2027-01-01T00:00:00Z') }),
