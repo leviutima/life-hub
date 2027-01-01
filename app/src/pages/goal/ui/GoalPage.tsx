@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AREAS } from '@/entities/area';
+import { useBooks } from '@/entities/book';
 import {
   describeProgress,
   goals,
@@ -50,7 +51,7 @@ function GoalForm({ goal }: { goal: Goal }) {
   const router = useRouter();
   const today = useToday();
   const linked = useTasks().filter(({ goalId }) => goalId === goal.id);
-  const progress = progressOf(goal, linked);
+  const progress = progressOf(goal, linked, useBooks());
   const update = (changes: Partial<Goal>) => goals.update(goal.id, changes);
   const now = () => new Date().toISOString();
   return (
