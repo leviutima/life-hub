@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Day } from '@/shared/lib';
 import { Checkbox, Text, useTheme } from '@/shared/ui';
-import { toggleHabit } from '../api/habits';
+import { toggleHabit, useDaysOff } from '../api/habits';
 import {
   checkedDays,
   isDue,
@@ -32,11 +32,12 @@ export function HabitRow({
 }: Props) {
   const router = useRouter();
   const checked = checkedDays(checks, habit.id);
+  const daysOff = new Set(useDaysOff().map((off) => off.day));
   const details = habit.archived
     ? 'Pausado'
     : [
         habit.time,
-        showStreak && describeStreak(streakOf(habit, checked, today)),
+        showStreak && describeStreak(streakOf(habit, checked, daysOff, today)),
       ]
         .filter(Boolean)
         .join(' · ');
@@ -68,7 +69,7 @@ export function HabitRow({
             </Text>
           )}
         </View>
-        <Dots days={lastDays(habit, checked, today, VISIBLE_DAYS)} />
+        <Dots days={lastDays(habit, checked, daysOff, today, VISIBLE_DAYS)} />
       </Pressable>
     </View>
   );
