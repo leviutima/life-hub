@@ -42,6 +42,8 @@ const book = (changes: Partial<Book> = {}): Book => ({
   tasks: [],
   habits: [],
   checks: [],
+  skips: [],
+  daysOff: [],
   goals: [],
   ...changes,
 });
@@ -224,6 +226,39 @@ describe('day skills', () => {
       lista: '"A" e "B"',
     });
     expect(showWhatIsLeft(book(), call()).result.situation).toBe('dia_livre');
+  });
+
+  it('does not charge for a skipped habit, and a check wins over a skip', () => {
+    const skip = (habitId: string) => ({
+      id: `${habitId}:${today}`,
+      habitId,
+      day: today,
+      reason: 'tired' as const,
+    });
+    const mine = book({
+      habits: [habit('A'), habit('B'), habit('C')],
+      checks: [{ id: `B:${today}`, habitId: 'B', day: today }],
+      skips: [skip('A'), skip('B')],
+    });
+    expect(showWhatIsLeft(mine, call()).result.values).toMatchObject({
+      lista: '"C"',
+    });
+    expect(showDay(mine, call()).result.items).toEqual([
+      { title: 'A', detail: 'hábito pulado', done: false },
+      { title: 'B', detail: 'hábito', done: true },
+      { title: 'C', detail: 'hábito', done: false },
+    ]);
+  });
+
+  it('leaves the habits out of a day off', () => {
+    const mine = book({
+      habits: [habit('A')],
+      daysOff: [{ id: today, day: today }],
+    });
+    expect(showDay(mine, call()).result.situation).toBe('dia_livre');
+    expect(showDay(mine, call({ dia: '2026-12-29' })).result.situation).toBe(
+      'outro_dia_so_habitos',
+    );
   });
 });
 

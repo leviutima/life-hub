@@ -4,6 +4,8 @@ export type RecordKind =
   | 'task'
   | 'habit'
   | 'habit_check'
+  | 'habit_skip'
+  | 'day_off'
   | 'goal'
   | 'impulse'
   | 'impulse_entry'

@@ -41,6 +41,14 @@ export const habitDataSchema = z.object({
 
 export const habitCheckDataSchema = z.object({ habitId: reference, day });
 
+export const habitSkipDataSchema = z.object({
+  habitId: reference,
+  day,
+  reason: z.enum(['tired', 'no_time', 'unexpected', 'unwilling']),
+});
+
+export const dayOffDataSchema = z.object({ day });
+
 export const goalDataSchema = z.object({
   title,
   notes,
@@ -94,6 +102,8 @@ export const recordDataSchemas: Record<RecordKind, z.ZodType> = {
   [RecordKind.TASK]: taskDataSchema,
   [RecordKind.HABIT]: habitDataSchema,
   [RecordKind.HABIT_CHECK]: habitCheckDataSchema,
+  [RecordKind.HABIT_SKIP]: habitSkipDataSchema,
+  [RecordKind.DAY_OFF]: dayOffDataSchema,
   [RecordKind.GOAL]: goalDataSchema,
   [RecordKind.IMPULSE]: impulseDataSchema,
   [RecordKind.IMPULSE_ENTRY]: impulseEntryDataSchema,

@@ -1,4 +1,12 @@
-import { doneOn, habitsOn, isChecked, openTasks, openUntil } from './agenda.js';
+import {
+  doneOn,
+  habitsOn,
+  isChecked,
+  isPending,
+  isSkipped,
+  openTasks,
+  openUntil,
+} from './agenda.js';
 import type { Book, Task } from './book.js';
 import type { SkillCall, SkillItem, SkillOutcome } from './skill.js';
 import { amount, listed, quoted } from './wording.js';
@@ -11,7 +19,7 @@ export function showDay(book: Book, call: SkillCall): SkillOutcome {
     ? openUntil(book.tasks, today)
     : openTasks(book.tasks).filter((task) => task.day === day);
   const habits = habitsOn(book, day, timeZone);
-  const pending = habits.filter(({ id }) => !isChecked(book, id, day));
+  const pending = habits.filter(({ id }) => isPending(book, id, day));
   const done = isToday ? doneOn(book.tasks, today, timeZone) : [];
   const items: SkillItem[] = [
     ...tasks.map((task) => ({
@@ -20,7 +28,7 @@ export function showDay(book: Book, call: SkillCall): SkillOutcome {
     })),
     ...habits.map(({ id, title }) => ({
       title,
-      detail: 'hábito',
+      detail: isSkipped(book, id, day) ? 'hábito pulado' : 'hábito',
       done: isChecked(book, id, day),
     })),
     ...done.map(({ title }) => ({ title, done: true })),
@@ -53,8 +61,8 @@ export function showDay(book: Book, call: SkillCall): SkillOutcome {
 export function showWhatIsLeft(book: Book, call: SkillCall): SkillOutcome {
   const { today, timeZone } = call;
   const tasks = openUntil(book.tasks, today);
-  const habits = habitsOn(book, today, timeZone).filter(
-    ({ id }) => !isChecked(book, id, today),
+  const habits = habitsOn(book, today, timeZone).filter(({ id }) =>
+    isPending(book, id, today),
   );
   const titles = [...tasks, ...habits].map(({ title }) => title);
   if (titles.length === 0) {

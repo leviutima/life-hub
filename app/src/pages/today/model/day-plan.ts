@@ -1,8 +1,6 @@
-import type { Habit } from '@/entities/habit/model/habit';
-import { isDue } from '@/entities/habit/model/habit';
 import { agendaOf, doneOn } from '@/entities/task/model/agenda';
 import type { Task } from '@/entities/task/model/task';
-import { addDays, dayOf, weekdayOf, type Day } from '@/shared/lib/calendar';
+import { addDays, weekdayOf, type Day } from '@/shared/lib/calendar';
 
 export interface WeekDay {
   day: Day;
@@ -27,10 +25,4 @@ export function tasksOn(tasks: readonly Task[], day: Day, today: Day): Task[] {
     ...agenda.today,
     ...doneOn(tasks, day),
   ];
-}
-
-export function habitsOn(habits: readonly Habit[], day: Day): Habit[] {
-  return habits.filter(
-    (habit) => isDue(habit, day) && dayOf(habit.createdAt) <= day,
-  );
 }
