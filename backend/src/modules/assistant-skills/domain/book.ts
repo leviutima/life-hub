@@ -4,6 +4,7 @@ import {
   type StoredRecord,
 } from '../../records/domain/entities/record.entity.js';
 import {
+  bookDataSchema,
   dayOffDataSchema,
   goalDataSchema,
   habitCheckDataSchema,
@@ -18,6 +19,7 @@ export type Habit = z.infer<typeof habitDataSchema> & { id: string };
 export type HabitCheck = z.infer<typeof habitCheckDataSchema> & { id: string };
 export type HabitSkip = z.infer<typeof habitSkipDataSchema> & { id: string };
 export type DayOff = z.infer<typeof dayOffDataSchema> & { id: string };
+export type LibraryBook = z.infer<typeof bookDataSchema> & { id: string };
 export type Goal = z.infer<typeof goalDataSchema> & { id: string };
 
 export interface Book {
@@ -27,6 +29,7 @@ export interface Book {
   skips: HabitSkip[];
   daysOff: DayOff[];
   goals: Goal[];
+  library: LibraryBook[];
 }
 
 export const BOOK_KINDS = [
@@ -36,6 +39,7 @@ export const BOOK_KINDS = [
   RecordKind.HABIT_SKIP,
   RecordKind.DAY_OFF,
   RecordKind.GOAL,
+  RecordKind.BOOK,
 ] as const;
 
 export function bookOf(records: readonly StoredRecord[]): Book {
@@ -53,5 +57,6 @@ export function bookOf(records: readonly StoredRecord[]): Book {
     skips: read(RecordKind.HABIT_SKIP, habitSkipDataSchema),
     daysOff: read(RecordKind.DAY_OFF, dayOffDataSchema),
     goals: read(RecordKind.GOAL, goalDataSchema),
+    library: read(RecordKind.BOOK, bookDataSchema),
   };
 }

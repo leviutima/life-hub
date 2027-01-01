@@ -62,6 +62,7 @@ export const goalDataSchema = z.object({
       target: z.number().positive().max(1e12),
       unit: z.string().max(40),
       countTasks: z.boolean(),
+      countBooks: z.boolean().default(false),
     }),
   ]),
   focusedAt: moment.nullable(),
