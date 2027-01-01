@@ -18,6 +18,7 @@ import {
 } from '@/shared/lib';
 import { GoalIcon, Screen, Section, TasksIcon, Text } from '@/shared/ui';
 import { tasksOn, weekAround } from '../model/day-plan';
+import { BooksCard } from './BooksCard';
 import { ImpulsesCard } from './ImpulsesCard';
 import { RoutineCard } from './RoutineCard';
 import { WeekStrip } from './WeekStrip';
@@ -96,6 +97,7 @@ export function TodayPage() {
           )}
         </Section>
       )}
+      <BooksCard />
       <ImpulsesCard />
     </Screen>
   );
