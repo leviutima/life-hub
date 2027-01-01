@@ -199,6 +199,32 @@ describe('Assistant skills (e2e)', () => {
     expect(await phone()).toEqual([]);
   });
 
+  it('removes a task after the confirmation and brings it back', async () => {
+    await run('task.create', { titulo: 'Mercado' });
+    expect(await run('task.remove', { titulo: 'mercado' })).toMatchObject({
+      situation: 'tarefa_confirmar_apagar',
+      confirm: true,
+      undo: false,
+    });
+    expect(await phone()).toMatchObject([{ data: { title: 'Mercado' } }]);
+
+    const requestId = randomUUID();
+    const values = { titulo: 'mercado' };
+    expect(
+      await run('task.remove', values, { requestId, confirmed: true }),
+    ).toMatchObject({ situation: 'tarefa_apagada', undo: true });
+    expect(await phone()).toMatchObject([{ data: null }]);
+    expect(await undo(requestId)).toBe('desfeito');
+    expect(await phone()).toMatchObject([{ data: { title: 'Mercado' } }]);
+  });
+
+  it('creates a habit with the days and the time of the phrase', async () => {
+    await run('habit.create', { habito: 'Ler toda segunda às 21h' });
+    expect(await phone()).toMatchObject([
+      { data: { title: 'Ler', weekdays: [1], time: '21:00' } },
+    ]);
+  });
+
   it('only turns the computer off after the confirmation', async () => {
     const presence = {
       name: 'pc',

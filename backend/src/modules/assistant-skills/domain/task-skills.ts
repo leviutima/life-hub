@@ -105,8 +105,7 @@ export function postponeTasks(book: Book, call: SkillCall): SkillOutcome {
     return { result: { situation: 'dia_invalido' } };
   }
   const title = values.titulo ?? '';
-  const everything =
-    !values.id && wordsOf(title).every((word) => EVERYTHING.has(word));
+  const everything = !values.id && meansEverything(title);
   if (!everything) {
     const found = findTask(book, values.id, title);
     if (found.length === 0) {
@@ -153,6 +152,88 @@ export function postponeTasks(book: Book, call: SkillCall): SkillOutcome {
     },
     writes: tasks.map((task) => moved(task, day)),
   };
+}
+
+export function editTask(book: Book, call: SkillCall): SkillOutcome {
+  const { id, titulo = '', nome, horario } = call.values;
+  const renamed = nome?.trim().slice(0, LONGEST_TITLE).trim();
+  if (!renamed && !horario) {
+    return { result: { situation: 'tarefa_sem_mudanca' } };
+  }
+  return withTask(book, id, titulo, ({ id: taskId, ...data }) => ({
+    result: {
+      situation: renamed ? 'tarefa_renomeada' : 'tarefa_com_novo_horario',
+      values: {
+        titulo: data.title,
+        nome: renamed ?? '',
+        horario: horario ?? '',
+      },
+    },
+    writes: [
+      {
+        kind: RecordKind.TASK,
+        id: taskId,
+        data: {
+          ...data,
+          ...(renamed && { title: renamed }),
+          ...(horario && {
+            time: horario,
+            day: data.day ?? call.today,
+            reminder: data.reminder ?? 0,
+          }),
+        },
+      },
+    ],
+  }));
+}
+
+export function removeTask(book: Book, call: SkillCall): SkillOutcome {
+  const { id, titulo = '' } = call.values;
+  if (!id && meansEverything(titulo)) {
+    return { result: { situation: 'tarefa_apagar_uma' } };
+  }
+  return withTask(book, id, titulo, (task) => {
+    const values = { titulo: task.title };
+    return call.confirmed
+      ? {
+          result: { situation: 'tarefa_apagada', values },
+          writes: [{ kind: RecordKind.TASK, id: task.id, data: null }],
+        }
+      : {
+          result: {
+            situation: task.repeat
+              ? 'tarefa_repetida_confirmar'
+              : 'tarefa_confirmar_apagar',
+            values,
+            confirm: true,
+          },
+        };
+  });
+}
+
+function meansEverything(said: string): boolean {
+  return wordsOf(said).every((word) => EVERYTHING.has(word));
+}
+
+function withTask(
+  book: Book,
+  id: string | undefined,
+  said: string,
+  change: (task: Task) => SkillOutcome,
+): SkillOutcome {
+  const found = findTask(book, id, said);
+  if (found.length > 1) {
+    return chooseTask(found, said);
+  }
+  return found[0]
+    ? change(found[0])
+    : {
+        result: {
+          situation: 'tarefa_nao_encontrada',
+          values: { titulo: said },
+          notFound: true,
+        },
+      };
 }
 
 function taskOutcome(

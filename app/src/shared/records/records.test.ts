@@ -209,6 +209,19 @@ describe('records', () => {
     expect(titles()).toEqual(['Ruim']);
   });
 
+  it('asks again when a change may have missed the running sync', async () => {
+    let respond = (_: SyncAnswer) => {};
+    exchange
+      .mockReturnValueOnce(new Promise((resolve) => (respond = resolve)))
+      .mockResolvedValueOnce(answer({ records: [wire('n1', 'Novo', 5)] }));
+    const running = synchronizer.sync();
+    const refreshing = synchronizer.refresh();
+    respond(answer());
+    await Promise.all([running, refreshing]);
+    expect(exchange).toHaveBeenCalledTimes(2);
+    expect(titles()).toEqual(['Novo']);
+  });
+
   it('drops an answer that arrives after signing out', async () => {
     let respond = (_: SyncAnswer) => {};
     exchange.mockReturnValueOnce(new Promise((resolve) => (respond = resolve)));
