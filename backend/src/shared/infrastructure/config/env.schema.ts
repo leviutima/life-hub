@@ -29,7 +29,7 @@ export const envSchema = z
     LIFEHUB_UPDATE_KEY_FILE: z.string().min(1).optional(),
     LIFEHUB_RELEASES_DIR: z.string().min(1).optional(),
     LIFEHUB_BOOKS_DIR: z.string().min(1).optional(),
-    LIFEHUB_READER_URL: z.url().optional(),
+    LIFEHUB_READER_URL: z.preprocess(blankAsMissing, z.url().optional()),
     LIFEHUB_SHUTDOWN_DRAIN_SECONDS: z.coerce
       .number()
       .int()
