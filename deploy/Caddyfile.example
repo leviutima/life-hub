@@ -4,3 +4,14 @@ https://MACHINE.TAILNET.ts.net:8444 {
 	import access_log
 	import two_slots 127.0.0.1:9101 127.0.0.1:9102 /health/ready
 }
+
+# Only for an e-reader: the home network reaches these paths and nothing else.
+http://:8446 {
+	import access_log
+	handle /reader/* {
+		import two_slots 127.0.0.1:9101 127.0.0.1:9102 /health/ready
+	}
+	handle {
+		respond 404
+	}
+}

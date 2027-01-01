@@ -15,6 +15,7 @@ x-backend: &backend
     LIFEHUB_UPDATE_KEY_FILE: /srv/app/update-key.pem
     LIFEHUB_RELEASES_DIR: /srv/app/releases
     LIFEHUB_BOOKS_DIR: /srv/books
+    LIFEHUB_READER_URL: ${LIFEHUB_READER_URL:-}
     LIFEHUB_SHUTDOWN_DRAIN_SECONDS: 5
     LIFEHUB_ASSISTANT_URL: ${LIFEHUB_ASSISTANT_URL:-}
     LIFEHUB_ASSISTANT_CLIENT_ID: life-hub-events

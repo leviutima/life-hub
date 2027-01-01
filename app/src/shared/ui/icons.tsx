@@ -131,6 +131,15 @@ export function BookIcon(props: IconProps) {
   );
 }
 
+export function ReaderIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Rect x={3} y={1.75} width={10} height={12.5} rx={1.5} />
+      <Path d="M5.5 4.75h5M5.5 7.25h5M5.5 9.75h3" />
+    </Icon>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <Icon {...props}>

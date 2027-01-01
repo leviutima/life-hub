@@ -17,6 +17,7 @@ export abstract class BookFiles {
     id: string,
     kind: BookFileKind,
   ): Promise<StoredFile | null>;
+  abstract documentId(owner: string, id: string): Promise<string | null>;
   abstract ids(owner: string): Promise<string[]>;
   abstract remove(owner: string, id: string): Promise<void>;
 }

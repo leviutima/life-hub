@@ -40,6 +40,21 @@ install -d -m 700 -o 1000 -g 1000 /opt/life-hub/books
 
 They are not in the backup of the database. Keep the original files somewhere else.
 
+## E-reader
+
+An e-reader with CrossPoint cannot join Tailscale, so it talks to the server over the home Wi-Fi, without encryption. Its password opens only the catalog, the files of the books and the reading positions.
+
+1. Reserve the address of the server in the router, so it never changes.
+2. Put that address in `LIFEHUB_READER_URL`, in `.env`.
+3. Add the second site of `Caddyfile.example` to the Caddyfile and reload Caddy.
+4. Open the port only to the home network, with the name of the network card and the range of your network:
+
+   ```sh
+   ufw allow in on wlan0 from 192.168.0.0/24 to any port 8446 proto tcp
+   ```
+
+Then connect it in the app, in Livros > Leitor.
+
 ## Backup
 
 `backup.sh` runs as root every hour and keeps one encrypted copy per day in `/var/backups/life-hub`, the last 30. When `LIFEHUB_BACKUP_TO` is set it also sends each copy to that computer through Taildrop, waiting for it to be on. The phone gets one alert a day while a copy fails or stays unsent for more than 3 days.
