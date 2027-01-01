@@ -1,8 +1,10 @@
 import {
   checkedDays,
   isDue,
+  type DayOff,
   type Habit,
   type HabitCheck,
+  type HabitSkip,
 } from '@/entities/habit/model/habit';
 import type { ImpulseEntry } from '@/entities/impulse/model/impulse';
 import { dayAfter } from '@/entities/task/model/repeat';
@@ -33,17 +35,21 @@ export interface ReminderSources {
   tasks: readonly Task[];
   habits: readonly Habit[];
   checks: readonly HabitCheck[];
+  skips: readonly HabitSkip[];
+  daysOff: readonly DayOff[];
   entries: readonly ImpulseEntry[];
 }
 
 export function planReminders(
-  { tasks, habits, checks, entries }: ReminderSources,
+  { tasks, habits, checks, skips, daysOff, entries }: ReminderSources,
   now: number,
 ): Reminder[] {
+  const marks = [...checks, ...skips];
+  const off = new Set(daysOff.map(({ day }) => day));
   const limit = momentOf(addDays(dayOf(now), REMINDER_DAYS), '23:59');
   return [
     ...tasks.flatMap((task) => taskReminders(task, limit)),
-    ...habits.flatMap((habit) => habitReminders(habit, checks, dayOf(now))),
+    ...habits.flatMap((habit) => habitReminders(habit, marks, off, dayOf(now))),
     ...entries.flatMap(pauseReminders),
   ]
     .filter(({ at }) => at > now && at <= limit)
@@ -119,18 +125,19 @@ function pauseReminders({ id, outcome, pauseUntil }: ImpulseEntry): Reminder[] {
 
 function habitReminders(
   habit: Habit,
-  checks: readonly HabitCheck[],
+  marks: readonly HabitCheck[],
+  off: ReadonlySet<Day>,
   today: Day,
 ): Reminder[] {
   const { id, title, time } = habit;
   if (time === null) {
     return [];
   }
-  const checked = checkedDays(checks, id);
+  const marked = checkedDays(marks, id);
   return Array.from({ length: REMINDER_DAYS + 1 }, (_, index) =>
     addDays(today, index),
   )
-    .filter((day) => isDue(habit, day) && !checked.has(day))
+    .filter((day) => isDue(habit, day) && !marked.has(day) && !off.has(day))
     .map((day) => {
       const at = momentOf(day, time);
       return {

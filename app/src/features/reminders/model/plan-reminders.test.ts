@@ -26,7 +26,15 @@ const habit = (changes: Partial<Habit> = {}): Habit => ({
 });
 const plan = (sources: Partial<Parameters<typeof planReminders>[0]>) =>
   planReminders(
-    { tasks: [], habits: [], checks: [], entries: [], ...sources },
+    {
+      tasks: [],
+      habits: [],
+      checks: [],
+      skips: [],
+      daysOff: [],
+      entries: [],
+      ...sources,
+    },
     now,
   );
 
@@ -103,6 +111,18 @@ describe('planReminders', () => {
     expect(reminders.map(({ at }) => at)).toEqual([
       momentOf('2027-01-04', '08:00'),
     ]);
+  });
+
+  it('does not remind of a skipped habit or of any on a day off', () => {
+    const reminders = plan({
+      habits: [habit({ weekdays: [1, 2, 3] })],
+      skips: [{ habitId: 'h', day: '2026-12-28', reason: 'tired' }],
+      daysOff: [{ day: '2026-12-29' }],
+    });
+    expect(reminders[0]!.at).toBe(momentOf('2026-12-30', '08:00'));
+    expect(
+      plan({ tasks: [task({})], daysOff: [{ day: '2026-12-27' }] }),
+    ).toHaveLength(1);
   });
 
   it('keeps only the nearest ones when there are too many', () => {
