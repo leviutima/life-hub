@@ -2,6 +2,8 @@ export const RecordKind = {
   TASK: 'task',
   HABIT: 'habit',
   HABIT_CHECK: 'habit_check',
+  HABIT_SKIP: 'habit_skip',
+  DAY_OFF: 'day_off',
   GOAL: 'goal',
   IMPULSE: 'impulse',
   IMPULSE_ENTRY: 'impulse_entry',

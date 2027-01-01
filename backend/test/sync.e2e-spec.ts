@@ -209,6 +209,18 @@ describe('Sync (e2e)', () => {
     expect((await sync(ana)).records).toHaveLength(4);
   });
 
+  it('keeps skipped habits with a known reason and days off', async () => {
+    const skip = { habitId: 'h1', day: '2026-12-26', reason: 'tired' };
+    const { rejected } = await sync(ana, 0, [
+      change('h1:2026-12-26', 1, skip, 'habit_skip'),
+      change('h2:2026-12-26', 1, { ...skip, reason: 'maybe' }, 'habit_skip'),
+      change('2026-12-26', 1, { day: '2026-12-26' }, 'day_off'),
+    ]);
+
+    expect(rejected.map(({ id }) => id)).toEqual(['h2:2026-12-26']);
+    expect((await sync(ana)).records).toHaveLength(2);
+  });
+
   it('keeps impulses, their entries, closed days and rewards', async () => {
     const impulse = {
       title: 'Compras',
