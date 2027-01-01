@@ -45,7 +45,10 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: bottom + (floating ? FLOATING_BUTTON_SPACE : 24) },
+          {
+            paddingBottom:
+              bottom + (floating || !back ? FLOATING_BUTTON_SPACE : 24),
+          },
         ]}
       >
         <View style={styles.header}>

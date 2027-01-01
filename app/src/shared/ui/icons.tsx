@@ -139,6 +139,23 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+export function SendIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M8 13V3M3.75 7.25L8 3l4.25 4.25" />
+    </Icon>
+  );
+}
+
+export function MicIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M8 1.75a2 2 0 0 1 2 2V8a2 2 0 0 1-4 0V3.75a2 2 0 0 1 2-2z" />
+      <Path d="M3.5 7.5V8a4.5 4.5 0 0 0 9 0v-.5M8 12.5v1.75" />
+    </Icon>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>
