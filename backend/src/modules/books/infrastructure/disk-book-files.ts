@@ -10,6 +10,7 @@ import {
   type StoredFile,
 } from '../application/ports/book-files.js';
 import { BookFilesUnavailableError } from '../domain/errors.js';
+import { documentIdOf } from './document-id.js';
 
 const EXTENSIONS: Record<BookFileKind, string> = {
   book: '.epub',
@@ -62,6 +63,11 @@ export class DiskBookFiles extends BookFiles {
       }
       throw error;
     }
+  }
+
+  async documentId(owner: string, id: string): Promise<string | null> {
+    const file = await this.find(owner, id, 'book');
+    return file && documentIdOf(file.path);
   }
 
   async ids(owner: string): Promise<string[]> {

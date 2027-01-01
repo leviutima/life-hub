@@ -67,6 +67,29 @@ model Record {
   @@map("records")
 }
 
+model ReaderAccess {
+  owner       String    @id
+  secretHash  String    @unique @map("secret_hash")
+  connectedAt DateTime  @map("connected_at") @db.Timestamptz(3)
+  seenAt      DateTime? @map("seen_at") @db.Timestamptz(3)
+
+  @@map("reader_access")
+}
+
+model ReaderPosition {
+  owner      String
+  document   String
+  bookId     String?  @map("book_id")
+  progress   String
+  percentage Float
+  device     String
+  deviceId   String   @map("device_id")
+  at         DateTime @db.Timestamptz(3)
+
+  @@id([owner, document])
+  @@map("reader_positions")
+}
+
 model ForwardingCursor {
   source   String @id
   position String
