@@ -168,3 +168,7 @@ Para testar, rode `npm test` em cada pasta e `npm run test:e2e` no backend.
 | [`docs/specs`](docs/specs) | O desenho de cada parte, com as decisões |
 
 As mudanças seguem o caminho `feature → develop → staging → main`, sempre por pull request.
+
+## Licença
+
+O Life Hub usa a [licença MIT](LICENSE).
