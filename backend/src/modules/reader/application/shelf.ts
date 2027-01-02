@@ -41,3 +41,21 @@ export async function booksIn(records: OwnedRecords): Promise<ShelvedBook[]> {
     return parsed.success ? [{ id, data: parsed.data }] : [];
   });
 }
+
+const plain = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+export function byTitle(
+  title: string,
+  books: readonly ShelvedBook[],
+): ShelvedBook | undefined {
+  const wanted = plain(title);
+  return wanted
+    ? books.find(({ data }) => plain(data.title) === wanted)
+    : undefined;
+}

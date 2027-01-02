@@ -9,7 +9,7 @@ import { RecordRepository } from '../../../records/domain/repositories/record.re
 import { documentIdsByName } from '../../domain/file-name.js';
 import type { ReaderPosition } from '../../domain/position.js';
 import { ReaderPositionRepository } from '../../domain/repositories/reader-position.repository.js';
-import { booksIn, type ShelvedBook } from '../shelf.js';
+import { booksIn, byTitle, type ShelvedBook } from '../shelf.js';
 
 export interface SavePositionInput extends Omit<ReaderPosition, 'at'> {
   owner: string;
@@ -87,24 +87,6 @@ export class SavePositionUseCase {
     }
     return undefined;
   }
-}
-
-const plain = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
-
-function byTitle(
-  title: string,
-  books: readonly ShelvedBook[],
-): ShelvedBook | undefined {
-  const wanted = plain(title);
-  return wanted
-    ? books.find(({ data }) => plain(data.title) === wanted)
-    : undefined;
 }
 
 function newBook(
