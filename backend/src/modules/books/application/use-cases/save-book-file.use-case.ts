@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Clock } from '../../../../shared/application/time/clock.js';
 import { write } from '../../../records/application/record-writer.js';
 import { RecordKind } from '../../../records/domain/entities/record.entity.js';
 import { RecordRepository } from '../../../records/domain/repositories/record.repository.js';
+import { hashIn } from '../../domain/fingerprint.js';
 import { BookFiles } from '../ports/book-files.js';
 import { EpubReader } from '../ports/epub-reader.js';
 
@@ -27,7 +27,7 @@ export class SaveBookFileUseCase {
     await this.files.save(owner, id, content, cover);
     const file = {
       size: content.length,
-      hash: createHash('sha256').update(content).digest('hex'),
+      hash: hashIn(content),
       cover: cover !== null,
     };
     const now = this.clock.now();

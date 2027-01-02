@@ -3,6 +3,7 @@ import { formatAgo, useNow } from '@/shared/lib';
 import { Alert, Button, Card, Row, Screen, Text } from '@/shared/ui';
 import { ConnectForm } from './ConnectForm';
 import { DisconnectButton } from './DisconnectButton';
+import { ImportCard } from './ImportCard';
 
 const CLOCK_MS = 30_000;
 
@@ -50,6 +51,7 @@ function ReaderContent({ reader }: { reader: Reader }) {
           {seenAt ? formatAgo(seenAt, now) : 'Nenhuma ainda'}
         </Row>
       </Card>
+      <ImportCard latest={reader.import} />
       <Card>
         <Text variant="heading">Baixar um livro</Text>
         <Text tone="mutedForeground">

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { addressIn, connectReader } from '@/entities/reader';
-import { ApiError } from '@/shared/api';
-import { Alert, Button, Card, Field, Input, Text } from '@/shared/ui';
+import { connectReader } from '@/entities/reader';
+import { Alert, Button, Card, Text } from '@/shared/ui';
+import { useAddressForm } from '../model/use-address-form';
+import { AddressField } from './AddressField';
 
 const STEPS = [
   'No leitor, abra Transferência e escolha Entrar em uma rede.',
@@ -12,10 +13,12 @@ const STEPS = [
 
 export function ConnectForm({ again = false }: { again?: boolean }) {
   const [open, setOpen] = useState(!again);
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const address = addressIn(text);
+  const { field, button, sending, problem } = useAddressForm(
+    async (address) => {
+      await connectReader(address);
+      setOpen(!again);
+    },
+  );
 
   if (!open) {
     return (
@@ -24,27 +27,6 @@ export function ConnectForm({ again = false }: { again?: boolean }) {
       </Button>
     );
   }
-
-  const submit = async () => {
-    if (!address) {
-      return;
-    }
-    setSending(true);
-    setProblem(null);
-    try {
-      await connectReader(address);
-      setOpen(!again);
-      setText('');
-    } catch (error) {
-      setProblem(
-        error instanceof ApiError && error.code === 'reader_unreachable'
-          ? 'O leitor não respondeu nesse endereço. Veja se a tela de Transferência continua aberta.'
-          : 'O servidor não respondeu. Veja a conexão e tente de novo.',
-      );
-    } finally {
-      setSending(false);
-    }
-  };
 
   return (
     <Card content="fields">
@@ -64,29 +46,13 @@ export function ConnectForm({ again = false }: { again?: boolean }) {
           </View>
         ))}
       </View>
-      <Field label="Endereço do leitor">
-        <Input
-          value={text}
-          placeholder="192.168.0.50"
-          keyboardType="numeric"
-          maxLength={40}
-          returnKeyType="done"
-          onChangeText={setText}
-          onSubmitEditing={() => void submit()}
-        />
-      </Field>
+      <AddressField {...field} />
       {problem && (
         <Alert tone="error" title="Não consegui conectar">
           {problem}
         </Alert>
       )}
-      <Button
-        loading={sending}
-        disabled={!address}
-        onPress={() => void submit()}
-      >
-        {sending ? 'Configurando' : 'Conectar'}
-      </Button>
+      <Button {...button}>{sending ? 'Configurando' : 'Conectar'}</Button>
     </Card>
   );
 }
