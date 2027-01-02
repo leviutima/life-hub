@@ -20,10 +20,10 @@ import { ZodValidationPipe } from '../../../../shared/presentation/pipes/zod-val
 import { GetBookFileUseCase } from '../../application/use-cases/get-book-file.use-case.js';
 import { RemoveBookFileUseCase } from '../../application/use-cases/remove-book-file.use-case.js';
 import { SaveBookFileUseCase } from '../../application/use-cases/save-book-file.use-case.js';
+import { LARGEST_BOOK } from '../../domain/epub.js';
 import { imageTypeOf, SIGNATURE_LENGTH } from '../../domain/image-type.js';
 import { readBody } from '../read-body.js';
 
-const LARGEST_BOOK = 50 * 1024 * 1024;
 const PRIVATE_CACHE = 'private, max-age=31536000, immutable';
 
 const bookId = new ZodValidationPipe(z.string().regex(/^[\w-]{1,100}$/));
