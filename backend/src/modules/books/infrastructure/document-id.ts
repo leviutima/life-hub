@@ -1,8 +1,6 @@
 import { createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
-
-const SAMPLE = 1024;
-const OFFSETS = [0, ...Array.from({ length: 11 }, (_, i) => SAMPLE * 4 ** i)];
+import { OFFSETS, SAMPLE } from '../domain/fingerprint.js';
 
 export async function documentIdOf(path: string): Promise<string> {
   const file = await open(path);
