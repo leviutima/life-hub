@@ -36,3 +36,14 @@ Se não achar e o leitor disser o título, o livro entra na estante sem arquivo.
 - A posição vira o progresso do livro, e o primeiro avanço o leva para Lendo.
 - A partir de 99,5% o livro é terminado.
 - Um livro já terminado não volta a Lendo por causa do leitor. Para reler, a pessoa o reabre na estante.
+
+## Trazer os livros do leitor
+
+Os EPUBs que já estão no leitor podem ser copiados para a estante. A pessoa abre Transferência nele, e o servidor lista e baixa os arquivos pela página web do próprio aparelho. Nada é alterado no leitor.
+
+- A cópia roda no servidor, um livro por vez. O app só mostra o andamento, e pode ser fechado.
+- Um livro já lido pelo leitor, mas sem arquivo na estante, recebe o arquivo e mantém o nome, a situação e o progresso.
+- O mesmo arquivo não entra duas vezes. Os que têm o tamanho de um arquivo da estante nem são baixados, a menos que o leitor tenha mais arquivos desse tamanho do que ela.
+- Arquivos acima de 50 MB, ou que não são EPUBs válidos, são pulados e citados no fim.
+- Se o leitor parar de responder, a cópia é interrompida. Começar de novo continua de onde parou.
+- O andamento fica só na memória do servidor: reiniciá-lo interrompe a cópia, sem perder os livros que já chegaram.

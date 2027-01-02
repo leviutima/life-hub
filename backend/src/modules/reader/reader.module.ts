@@ -7,6 +7,7 @@ import { ConnectReaderUseCase } from './application/use-cases/connect-reader.use
 import { DisconnectReaderUseCase } from './application/use-cases/disconnect-reader.use-case.js';
 import { GetPositionUseCase } from './application/use-cases/get-position.use-case.js';
 import { GetReaderUseCase } from './application/use-cases/get-reader.use-case.js';
+import { ImportBooksUseCase } from './application/use-cases/import-books.use-case.js';
 import { RecognizeReaderUseCase } from './application/use-cases/recognize-reader.use-case.js';
 import { SavePositionUseCase } from './application/use-cases/save-position.use-case.js';
 import { ReaderAccessRepository } from './domain/repositories/reader-access.repository.js';
@@ -34,6 +35,7 @@ import { ReaderController } from './presentation/controllers/reader.controller.j
     RecognizeReaderUseCase,
     GetPositionUseCase,
     SavePositionUseCase,
+    ImportBooksUseCase,
   ],
 })
 export class ReaderModule {}
