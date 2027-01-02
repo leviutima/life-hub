@@ -10,13 +10,29 @@ const ADDRESS = '192.168.0.50';
 class FakeReader {
   catalogs: Record<string, unknown>[] = [{ name: 'Outro', url: 'http://x' }];
   settings: Record<string, unknown> = {};
+  files: Record<string, Uint8Array> = {};
+  downloads: string[] = [];
   on = true;
 
   readonly fetch = (url: string, init?: RequestInit): Promise<Response> => {
-    if (!this.on || !url.startsWith(`http://${ADDRESS}/api/`)) {
+    if (!this.on || !url.startsWith(`http://${ADDRESS}/`)) {
       return Promise.reject(new TypeError('fetch failed'));
     }
-    const path = url.split('/api/')[1];
+    const { pathname, searchParams } = new URL(url);
+    const asked = searchParams.get('path') ?? '/';
+    if (pathname === '/api/files') {
+      return answer(this.list(asked));
+    }
+    if (pathname === '/download') {
+      this.downloads.push(asked);
+      const content = this.files[asked];
+      return Promise.resolve(
+        content
+          ? new Response(Buffer.from(content))
+          : new Response('Item not found', { status: 404 }),
+      );
+    }
+    const path = pathname.slice('/api/'.length);
     const body = init?.body
       ? (JSON.parse(init.body as string) as Record<string, unknown>)
       : null;
@@ -34,6 +50,25 @@ class FakeReader {
     Object.assign(this.settings, body);
     return answer('Applied 6 setting(s)');
   };
+
+  private list(folder: string) {
+    const start = folder === '/' ? '/' : `${folder}/`;
+    const inside = Object.entries(this.files).filter(([path]) =>
+      path.startsWith(start),
+    );
+    const names = new Set(
+      inside.map(([path]) => path.slice(start.length).split('/')[0]!),
+    );
+    return [...names].map((name) => {
+      const content = this.files[start + name];
+      return {
+        name,
+        size: content?.length ?? 0,
+        isDirectory: !content,
+        isEpub: Boolean(content) && name.endsWith('.epub'),
+      };
+    });
+  }
 }
 
 const answer = (body: unknown) =>
@@ -133,6 +168,7 @@ describe('The e-reader', () => {
       available: true,
       connectedAt: null,
       seenAt: null,
+      import: null,
     });
     await connect().expect(200);
     const first = reader.settings['koPassword'] as string;
@@ -246,6 +282,117 @@ describe('The e-reader', () => {
       { title: 'Cosmos', author: 'Carl Sagan', status: 'reading', file: null },
       { percent: 30 },
     ]);
+  });
+
+  describe('with books of its own', () => {
+    const titled = (title: string) =>
+      sampleEpub({ metadata: `<dc:title>${title}</dc:title>` });
+
+    const bring = () =>
+      hub
+        .call('post', '/reader-access/import', ana)
+        .send({ address: ADDRESS })
+        .expect(202);
+
+    const ended = () =>
+      vi.waitFor(
+        async () => {
+          const { body } = await hub.call('get', '/reader-access', ana);
+          const { import: latest } = body as { import: { state: string } };
+          expect(latest.state).not.toBe('running');
+          return latest;
+        },
+        { timeout: 4000, interval: 20 },
+      );
+
+    it('fills the shelf once and keeps what was already there', async () => {
+      await connect().expect(200);
+      await as()
+        .put(position(byContent, 0.16, { title: 'Dom Casmurro.doc' }))
+        .expect(200);
+      const [key] = Object.keys(await shelf());
+      await hub.prisma.record.updateMany({
+        where: { kind: 'book' },
+        data: {
+          data: {
+            ...(await shelf())[key!],
+            title: 'Meu nome para ele',
+          },
+        },
+      });
+      reader.files = {
+        '/Dom.epub': content,
+        '/Livros/Ação & cia/Cosmos 100%.epub': titled('Cosmos'),
+        '/Livros/cópia.epub': titled('Cosmos'),
+        '/Livros/ruim.epub': Buffer.from('nada'),
+        '/notas.txt': Buffer.from('oi'),
+        '/.oculta/x.epub': titled('Oculto'),
+      };
+
+      await bring();
+      expect(await ended()).toEqual({
+        state: 'finished',
+        total: 4,
+        added: 2,
+        known: 1,
+        refused: ['ruim.epub'],
+      });
+      const rows = await shelf();
+      expect(rows[key!]).toMatchObject({
+        title: 'Meu nome para ele',
+        status: 'reading',
+        file: { size: content.length, cover: true },
+      });
+      expect(
+        new Set(Object.values(rows).flatMap(({ title }) => title ?? [])),
+      ).toEqual(new Set(['Cosmos', 'Meu nome para ele']));
+      expect(
+        Object.keys(rows).filter((row) => row.startsWith('book/')),
+      ).toHaveLength(2);
+
+      reader.files['/Dom.epub'] = content;
+      delete reader.files['/Livros/cópia.epub'];
+      reader.downloads = [];
+      await bring();
+      expect(await ended()).toMatchObject({ added: 0, known: 2 });
+      expect(reader.downloads).toEqual(['/Livros/ruim.epub']);
+    });
+
+    it('stops when the reader leaves and goes on from there', async () => {
+      reader.on = false;
+      const refused = await hub
+        .call('post', '/reader-access/import', ana)
+        .send({ address: ADDRESS })
+        .expect(409);
+      expect(refused.body).toMatchObject({ error: 'reader_unreachable' });
+      await hub
+        .call('post', '/reader-access/import', ana)
+        .send({ address: '127.0.0.1' })
+        .expect(400);
+
+      reader.on = true;
+      reader.files = {
+        '/a.epub': titled('Primeiro'),
+        '/b.epub': titled('O segundo livro'),
+      };
+      const answers = reader.fetch;
+      vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+        url.includes('b.epub')
+          ? Promise.reject(new TypeError('fetch failed'))
+          : answers(url, init),
+      );
+      await bring();
+      expect(await ended()).toMatchObject({ state: 'interrupted', added: 1 });
+      expect(Object.keys(await shelf())).toHaveLength(1);
+
+      vi.stubGlobal('fetch', answers);
+      await bring();
+      expect(await ended()).toMatchObject({
+        state: 'finished',
+        added: 1,
+        known: 1,
+      });
+    });
   });
 
   it('refuses a position it cannot understand', async () => {
