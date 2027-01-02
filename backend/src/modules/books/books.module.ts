@@ -19,6 +19,6 @@ import { BookFilesController } from './presentation/controllers/book-files.contr
     GetBookFileUseCase,
     RemoveBookFileUseCase,
   ],
-  exports: [BookFiles, GetBookFileUseCase],
+  exports: [BookFiles, EpubReader, GetBookFileUseCase, SaveBookFileUseCase],
 })
 export class BooksModule {}
